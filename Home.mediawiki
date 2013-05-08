@@ -1,4 +1,4 @@
-The content in this wiki includes development notes, proposals, ideas and roadmaps for *Mule ESB Community*. Maintained by the MuleSoft Development team as part of the open-source product, these materials offer insight into the development process and new features and functionality on the horizon for Mule.
+The content in this wiki includes development notes, proposals, ideas and roadmaps for '''Mule ESB Community'''. Maintained by the MuleSoft Development team as part of the open-source product, these materials offer insight into the development process and new features and functionality on the horizon for Mule.
 
 For official Mule Documentation, visit [[http://www.mulesoft.org/documentation/display/current/home]]
    
