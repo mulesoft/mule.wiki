@@ -1,0 +1,15 @@
+The list of Mule 3.0 documentation ready for staging.
+
+[[AJAX Support]]
+
+[[Create Transports]]
+
+[[Deployment]]
+
+[[Scheduling]]
+
+[[Transformer Annotations]]
+
+[[Using JSON]]
+
+[[XQuery Module Support]]
