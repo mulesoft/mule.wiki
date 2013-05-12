@@ -43,7 +43,7 @@ Each pattern below is presented with a diagram that depicts the message flow for
  {html}<script src="https://gist.github.com/4676815.js"></script>{html}
 
 ====Example Code====
-The following example shows how to test the above configuration using a FunctionalTestCase.
+The following example shows how to test the above configuration using a [http://www.mulesoft.org/documentation/display/current/Functional+Testing FunctionalTestCase].
 
  public class InOnlyTestCase extends FunctionalTestCase
  {
@@ -78,7 +78,7 @@ The following example shows how to test the above configuration using a Function
  {html}<script src="https://gist.github.com/4676861.js"></script>{html}
 
 ====Example Code====
-The following example shows how to test the above configuration using a FunctionalTestCase.
+The following example shows how to test the above configuration using a [http://www.mulesoft.org/documentation/display/current/Functional+Testing FunctionalTestCase].
 
  <nowiki>public class InOutTestCase extends FunctionalTestCase
  {
@@ -112,7 +112,7 @@ The following example shows how to test the above configuration using a Function
  {html}<script src="https://gist.github.com/4676891.js"></script>{html}
 
 ====Example Code====
-The following example shows how to test the above configuration using a FunctionalTestCase.
+The following example shows how to test the above configuration using a [http://www.mulesoft.org/documentation/display/current/Functional+Testing FunctionalTestCase].
 
  <nowiki>public class InOutAsyncTestCase extends FunctionalTestCase
  {
@@ -146,7 +146,7 @@ The following example shows how to test the above configuration using a Function
  {html}<script src="https://gist.github.com/4676918.js"></script>{html}
 
 ====Example Code====
-The following example shows how to test the above configuration using a FunctionalTestCase.
+The following example shows how to test the above configuration using a [http://www.mulesoft.org/documentation/display/current/Functional+Testing FunctionalTestCase].
 
  <nowiki>public class InOptionalOutTestCase extends FunctionalTestCase
  {
@@ -179,7 +179,7 @@ The following example shows how to test the above configuration using a Function
  {html}<script src="https://gist.github.com/4678142.js"></script>{html}
 
 ====Example Code====
-The following example shows how to test the above configuration using a FunctionalTestCase.
+The following example shows how to test the above configuration using a [http://www.mulesoft.org/documentation/display/current/Functional+Testing FunctionalTestCase].
 
  <nowiki>public class InOnlyOutOnlyTestCase extends FunctionalTestCase
  {
@@ -215,7 +215,7 @@ The following example shows how to test the above configuration using a Function
  {html}<script src="https://gist.github.com/4678161.js"></script>{html}
 
 ====Example Code====
-The following example shows how to test the above configuration using a FunctionalTestCase.
+The following example shows how to test the above configuration using a [http://www.mulesoft.org/documentation/display/current/Functional+Testing FunctionalTestCase].
 
  <nowiki>public class InOnlyOptionalOutTestCase extends FunctionalTestCase
  {
@@ -250,7 +250,7 @@ Error Handling: If an error occurs it is handled by the ExceptionStrategy config
  {html}<script src="https://gist.github.com/4678222.js"></script>{html}
 
 ====Example Code====
-The following example shows how to test the above configuration using a FunctionalTestCase.
+The following example shows how to test the above configuration using a [http://www.mulesoft.org/documentation/display/current/Functional+Testing FunctionalTestCase].
 
  <nowiki>public class InOutOutOnlyTestCase extends FunctionalTestCase
  {
@@ -290,7 +290,7 @@ The following example shows how to test the above configuration using a Function
  {html}<script src="https://gist.github.com/4678262.js"></script>{html}
 
 ====Example Code====
-The following example shows how to test the above configuration using a FunctionalTestCase.
+The following example shows how to test the above configuration using a [http://www.mulesoft.org/documentation/display/current/Functional+Testing FunctionalTestCase].
 
  <nowiki>public class InOptionalOutOutOptionalInTestCase extends FunctionalTestCase
  {
@@ -326,7 +326,7 @@ The following example shows how to test the above configuration using a Function
  {html}<script src="https://gist.github.com/4678262.js"></script>{html}
 
 ====Example Code====
-The following example shows how to test the above configuration using a FunctionalTestCase.
+The following example shows how to test the above configuration using a [http://www.mulesoft.org/documentation/display/current/Functional+Testing FunctionalTestCase].
 
  <nowiki>public class InOutOutInTestCase extends FunctionalTestCase
  {
@@ -358,7 +358,7 @@ Receives a message from another party. The flow processes the message and then i
  {html}<script src="https://gist.github.com/4678349.js"></script>{html}
 
 ====Example Code====
-The following example shows how to test the above configuration using a FunctionalTestCase.
+The following example shows how to test the above configuration using a [http://www.mulesoft.org/documentation/display/current/Functional+Testing FunctionalTestCase].
 
  <nowiki>public class InOptionalOutOutOnlyTestCase extends FunctionalTestCase
  {
@@ -396,7 +396,7 @@ The following example shows how to test the above configuration using a Function
  {html}<script src="https://gist.github.com/4678375.js"></script>{html}
 
 ====Example Code====
-The following example shows how to test the above configuration using a FunctionalTestCase.
+The following example shows how to test the above configuration using a [http://www.mulesoft.org/documentation/display/current/Functional+Testing FunctionalTestCase].
 
  <nowiki>public class InOptionalOutOutOnlyAsyncRouterTestCase extends FunctionalTestCase
  {
@@ -433,7 +433,7 @@ The following example shows how to test the above configuration using a Function
  {html}<script src="https://gist.github.com/b09817e649192e48d9ac.js"></script>{html}
 
 ====Example Code====
-The following example shows how to test the above configuration using a FunctionalTestCase.
+The following example shows how to test the above configuration using a [http://www.mulesoft.org/documentation/display/current/Functional+Testing FunctionalTestCase].
 
  <nowiki>public class InOutOutOnlyAsyncRouterTestCase extends FunctionalTestCase
  {
@@ -463,7 +463,7 @@ TODO
  {html}<script src="https://gist.github.com/4678436.js"></script>{html}
 
 ====Example Code====
-The following example shows how to test the above configuration using a FunctionalTestCase.
+The following example shows how to test the above configuration using a [http://www.mulesoft.org/documentation/display/current/Functional+Testing FunctionalTestCase].
 
  <nowiki>public class BindingInOnlyInOutOutOnlyTestCase extends FunctionalTestCase
  {
