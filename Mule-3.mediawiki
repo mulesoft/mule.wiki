@@ -1,0 +1,33 @@
+This is the temporary homepage for Mule 3 while we are in milestone development.
+
+The overall theme for Mule 3.0 is simplicity. We are looking at every part of Mule to see what we can do to make things even easier. Mule is a powerful platform, but we realise not everyone wants or needs all that power. The feedback from our users and customer is that they would like other ways of configuring Mule to make it easier for new developers to get going really quickly.
+
+===What's already in Mule 3===
+
+In the current release 3.0.0-M2 we have hot deployment, new connectors including RSS, ATOM, AJAX and XMPP, XML (JAXB) and JSON Data Binding support, and lots more. See the 3.0 Features page for a full breakdown.
+
+The Documentation Temporary home is Mule 3 Docs.
+
+===What's coming next===
+
+Tooling - What additional tooling can we give the Mule community to make them even more productive. More on this later.
+APIs - Mule Xml configuration is the primary means that people use to build flows, we are introducing some new options -
+simplified Xml patterns for configuring common flows
+Annotations are being added for doing common tasks such as creating transformers and component entrypoints and runtime expression injectors
+Most importantly we are taking every measure to make Mule 3.0 XML config, backward compatible with Mule 2.2.x
+REST support - Mule has enjoyed rich REST support since we released the REST Pack for Mule 2.0. Now we are bringing the REST pack into the core and adding some new capabilities for including RSS and ATOM support and simplified configuration.
+Web Services support - Some changes being made to the core of Mule means that we will be revamping our CXf web Services support to make working with SOAP easier.
+
+====Mule 3.1====
+
+a java-based DSL (Domain specific language). For coding up Mule instances in Java.
+Design changes
+
+The following are links to proposed design changes to Mule itself.
+
+[[Mule 3 Message Redesign]]
+
+
+
+Useful Links
+
