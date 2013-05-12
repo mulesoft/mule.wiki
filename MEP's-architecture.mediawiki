@@ -1,0 +1,30 @@
+==MEP's Architecture==
+
+===Goals===
+
+Make configuration of MEP's easier and more explicit for the user.
+Remove the magic from implied MEP's that currently exists (e.g. force sync for WS transports and TX etc.)
+Enable internals of Mule to have knowledge of MEP being used and make message copying and message property propagation decisions based on this.
+Defines new message interaction model/architecture including demarcation etc.
+
+===Approach===
+
+As discussed during release planning we decided that the first step towards this work is to put together some possible approaches, discuss them and prototype the approach that appears to make most sense.
+
+===Ideas===
+
+MuleEvent becomes MessageExchange
+MessageExchange knows what MEP is being used. (Attribute or different MessageExchange implementations?)
+MessageExchange has attributes for messages.
+Which attributes are required depends on the scope of the MessageExchange. If there one for inbound and one for outbound (we'd need request/response message attributes)? or just one for both (we'd need in/out/response attributes)?
+MessageExchange message attributes are immutable where possible. e.q. request attribute when doing response.
+If we have different MessageExchange implementations they can have some message copying and message property progagation logic pherhaps avoid if/else's in different places throughout implementation of flow (and branching).
+
+===Questions===
+
+MEP as attribute of ME or we have different ME implementations for each MEP?
+Whats the scope of a ME? In, and then another one for Out? Or a single one?
+What message attributes does ME need, what should they be called and which should be immutable?
+What logic if any should be in ME implementation and exposed via interface?
+
+===Prototype Plan===
