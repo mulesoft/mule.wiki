@@ -1,0 +1,28 @@
+==Mule 3.0 Features==
+
+# Hot Deployment
+# Reworked XMPP transport
+
+The next generation of Mule ESB, version 3.x, is under development. You can download 3.x snapshots here. Keep in mind that these features are under development, and snapshots contain the "bleeding edge" code that has not been thoroughly tested. Therefore, snapshots are great for development but should not be used in production. There is no support for 3.x features until Mule ESB 3.x has been released for general availability (GA).
+
+This page describes each of the 3.x features and the milestone in which it is available.
+
+===Hot Deployment===
+
+(As of milestone 1) You can now modify your configuration files and custom classes and have them reloaded without having to restart Mule. To take advantage of this feature, do the following:
+
+Create a directory for your application anywhere under the $MULE_HOME/apps directory and create a subdirectory called lib. For example, if your application is called MyApp, you would create $MULE_HOME/apps/MyApp and $MULE_HOME/apps/MyApp/lib.
+Save your application as a JAR file and copy it to the lib directory (e.g., $MULE_HOME/apps/MyApp/lib).
+Copy your configuration file to your application's directory (e.g., $MULE_HOME/apps/MyApp).
+After making a change to your application, simply update the timestamp on the configuration file using the touch command (if available on your operating system) or by saving your configuration file (e.g., add and delete a character, and then save).
+Mule checks every three seconds for updated configuration files under the $MULE_HOME/apps directory, and when it finds one, it reloads the configuration file and the JARs in that applications lib directory. Therefore, if you want to change one of your custom classes, you modify and rejar it, copy the updated JAR to the lib directory, and then touch or save the configuration file. Currently, Mule checks only the first configuration file in your application's directory, so right now hot deployment works best with applications that have a single configuration file.
+
+For an example of how hot deployment works, see the [http://www.mulesoft.org/documentation/display/current/Deployment Deployment] documentation and [http://blogs.mulesoft.org/the-old-new-mule-3x-and-its-hot/ blog post].
+
+===Reworked XMPP transport===
+
+(As of milestone 2) The XMPP transport has been reworked to use a newer version of the smack API. This update was required to allow connecting to modern Jabber servers, the old API was not able to deal with the SASL authentication that those servers use now.
+
+The API update was also used to completely rework the internals of the transport. The configuration with Jabber host, port and credentials on endpoints was completely against the conventions we use for other transports.
+
+For more details and examples of configuration see the [http://blogs.mulesoft.org/tag/xmpp/ blog posts on the XMPP transport].
