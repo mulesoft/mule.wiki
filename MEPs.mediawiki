@@ -44,7 +44,7 @@ Each pattern below is presented with a diagram that depicts the message flow for
 
 ====Example Code====
 The following example shows how to test the above configuration using a [http://www.mulesoft.org/documentation/display/current/Functional+Testing FunctionalTestCase].
-
+```java
  public class InOnlyTestCase extends FunctionalTestCase
  {
     public static final long TIMEOUT = 3000;
@@ -67,7 +67,7 @@ The following example shows how to test the above configuration using a [http://
         assertTrue(latch.await(TIMEOUT, TimeUnit.MILLISECONDS));
     }
  }
-
+```
 ===In-Out===
 
 * Description: Receives a message from another party and the result of the flow invocation is returned. If the flow returns null a message with a NullPayload payload is returned.
@@ -80,7 +80,8 @@ The following example shows how to test the above configuration using a [http://
 ====Example Code====
 The following example shows how to test the above configuration using a [http://www.mulesoft.org/documentation/display/current/Functional+Testing FunctionalTestCase].
 
- <nowiki>public class InOutTestCase extends FunctionalTestCase
+```java
+public class InOutTestCase extends FunctionalTestCase
  {
     public static final long TIMEOUT = 3000;
     protected String getConfigResources()
@@ -99,7 +100,8 @@ The following example shows how to test the above configuration using a [http://
         assertNotNull(result);
         assertEquals("foo header received", result.getPayloadAsString());
     }
- }</nowiki>
+ }
+```
 
 ===In-Out (async)===
 
@@ -398,7 +400,8 @@ The following example shows how to test the above configuration using a [http://
 ====Example Code====
 The following example shows how to test the above configuration using a [http://www.mulesoft.org/documentation/display/current/Functional+Testing FunctionalTestCase].
 
- <nowiki>public class InOptionalOutOutOnlyAsyncRouterTestCase extends FunctionalTestCase
+```java
+public class InOptionalOutOutOnlyAsyncRouterTestCase extends FunctionalTestCase
  {
     public static final long TIMEOUT = 3000;
      protected String getConfigResources()
@@ -420,7 +423,8 @@ The following example shows how to test the above configuration using a [http://
         assertNotNull(result.getProperty("foo"));
         assertEquals("bar", result.getProperty("foo"));
     }
- }</nowiki>
+ }
+```
 
 ===In-Out, Out-Only (Async Reply Router)===
 
@@ -435,7 +439,8 @@ The following example shows how to test the above configuration using a [http://
 ====Example Code====
 The following example shows how to test the above configuration using a [http://www.mulesoft.org/documentation/display/current/Functional+Testing FunctionalTestCase].
 
- <nowiki>public class InOutOutOnlyAsyncRouterTestCase extends FunctionalTestCase
+```java
+public class InOutOutOnlyAsyncRouterTestCase extends FunctionalTestCase
  {
     public static final long TIMEOUT = 3000;
     protected String getConfigResources()
@@ -451,7 +456,8 @@ The following example shows how to test the above configuration using a [http://
         assertNotNull(result.getProperty("foo"));
         assertEquals("bar", result.getProperty("foo"));
     }
- } </nowiki>
+ } 
+```
 
 ==Orchestration Using Component Bindings==
 
@@ -465,7 +471,8 @@ TODO
 ====Example Code====
 The following example shows how to test the above configuration using a [http://www.mulesoft.org/documentation/display/current/Functional+Testing FunctionalTestCase].
 
- <nowiki>public class BindingInOnlyInOutOutOnlyTestCase extends FunctionalTestCase
+```java
+public class BindingInOnlyInOutOutOnlyTestCase extends FunctionalTestCase
  {
     public static final long TIMEOUT = 3000;
     protected String getConfigResources()
@@ -480,7 +487,8 @@ The following example shows how to test the above configuration using a [http://
         assertNotNull(result);
         assertEquals("Total: 15", result.getPayloadAsString());
     }
- } </nowiki>
+ }
+```
 
 ==What Next?==
 Mule can model every MEP combination that makes sense. What is difficult in Mule right now it to know how to do this. The logical next step would be to change the way endpoints are configured. Instead, of having the synchronous attribute on the endpoint, users could set an exchange attribute that would define one of the options above. There are some obvious benefits:
@@ -490,17 +498,16 @@ Mule can model every MEP combination that makes sense. What is difficult in Mule
 * Mule can provide much better validation over the correct MEP combinations that can be used with different transports.
 
 For example, depending on the transport being used developers could define endpoints such as:
-
+```xml
 <jms:inbound-endpoint queue="my.queue" exchange="In-Only"/>
-
 <http:inbound-endpoint host="localhost" port="8080" path="/mule" exchange="In-Out"/>  
-
+```
 
 Obviously, there would be a similar method for defining outbound endpoints:
-
+```xml
 <jms:outbound-endpoint queue="my.queue" exchange="Out-Only"/> 
-
 <http:inbound-endpoint host="localhost" port="8080" path="/mule" exchange="Out-In"/> 
+```
 
 ===Possible MuleClient Changes===
 The Mule client is a common way for users to interact with Mule flows. The MuleClient provides a number of interfaces for sending or requesting information from an endpoint. These methods such as MuleClient.send, MuleClient.dispatch, MuleClient.request determine how the request is made. For example, using the send() methods causes a synchronous request and returns a result. While dispatch() causes an asynchronous request and does not return a result. So right now the MuleClient is partly responsible (from the client-side) for how a MEP works in Mule.
@@ -510,20 +517,22 @@ If Mule can have a MEP defined on the inbound and outbound, it become redundant 
 
 The Mule client code may look something like this:
 
- <nowiki> MuleClient2 client = new MuleClient2();
+```java
+ MuleClient2 client = new MuleClient2();
  MuleExchange exchange = client.invoke("jms://topic:in", "some data", null);
  MuleMessage result = exchange.getNextResultMessage();
  assertNotNull(result);
  assertEquals("some data received", result.getPayload());
  assertEquals(1, exchange.getresultsSize());
  //Get message history
- assertEquals("some data", exchange.getSourceMessage().getPayload());</nowiki>
+ assertEquals("some data", exchange.getSourceMessage().getPayload());
+```
 
 The MuleExchange object here provides an interface for all messages generated from the invocation.
 
 If we wanted to configure the MuleExchange we might do the following:
-
- <nowiki> MuleClient2 client = new MuleClient2();
+```java
+ MuleClient2 client = new MuleClient2();
  MuleExchange exchange = client.createExchange();
  exchange.setEnableHistory(false);
  client.invoke(exchange, "jms://topic:in", "some data", null);
@@ -532,4 +541,5 @@ If we wanted to configure the MuleExchange we might do the following:
  assertEquals("some data received", result.getPayload());
  assertEquals(1, exchange.getresultsSize());
  //Message History disabled
- assertNull(exchange.getSourceMessage());  </nowiki>
+ assertNull(exchange.getSourceMessage());  
+```
