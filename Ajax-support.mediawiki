@@ -1,0 +1,139 @@
+The new AJAX connector allows Mule events to be sent and received in a web browser. The connector includes a JavaScript client that can be used to listen for events, send events and perform RPC calls. The AJAX connector works when deployed in Mule stand-alone or embedded in a servlet container such as Apache Tomcat or [http://mulesoft.com/tcat Tcat Server].
+
+As well as the connector Mule also provides a JavaScript Ajax client that can be used to subscribe and publish Mule messages. The Ajax client is demonstrated in the following section.
+
+Since the AJAX connector uses HTTP can be used in Mule standalone (using the Mule HTTP connector) or if Mule is embedded in a Servlet container Mule can provide AJAX support using the servlet HTTP connection. Each of these modes define a different endpoint XML schema element.
+
+To use AJAX with a servlet container Mule must be embedded in the servlet container and the <ajax:servlet-endpoint> should be used.
+
+```xml
+<flow name="echoAjax">
+    <ajax:servlet-inbound-endpoint path="/echo"/>
+    <echo-component/>
+</flow>
+```
+Since we are binding to the servlet container HTTP connection we just specify the servlet path. Then on the client side (browser) we can use the JavaScript client to send events on the '/echo' path to trigger the flow -
+```xml
+<script lang="javascript">
+var mule = new MuleClient();
+mule.send("foo", "/echo");
+</script>
+```
+To use AJAX endpoints outside of a servlet container just use the standard Ajax Endpoint element -
+
+Again from the client side, anything sent on the /echo channel will be received by this component.
+===Xml Config Reference===
+
+
+===Using the JavaScript Client===
+
+Mule provides a powerful JavaScript client with full [http://en.wikipedia.org/wiki/Ajax_%28programming%29 Ajax] support that can be used to interact with Mule applications directly in the browser. It also provides support for interacting directly with objects running inside the container using [http://cometdproject.dojotoolkit.org/ Cometd], a message bus for Ajax web applications that allows multi-channel messaging between the server and client.
+
+===Configuring the Server===
+
+To use the JavaScript client, you just need to have a flow that has an AJAX inbound endpoint through which requests can be sent. The example below shows a simple echo flow published on the /echo AJAX channel.
+
+===Enabling the Client===
+
+To enable the client in an HTML page, you add a single script element to the page:
+
+```xml
+<head>
+...
+  <script type="text/javascript" src="mule/js/mule.js"></script>
+```
+
+Next you need to create an instance of the Mule Ajax client -
+
+```xml
+<script type="text/javascript">
+    var mule = new MuleClient();
+    ...
+  </script>
+```
+
+===Making an RPC request===
+
+Let's say there is a button defined in the body that, when clicked, sends a request to the Echo flow:
+```xml
+<input id="sendButton" class="button" type="submit" name="Go" value="Send" onclick="callEcho();"/>
+```
+The button calls the callEcho function, which handles the logic of the request:
+```java
+function callEcho()
+ {
+  var data = new Object();
+  data.phrase = document.getElementById('phrase').value;
+  mule.request("/echo", data, callEchoResponse);
+ }
+```
+
+This function uses the request method to request data from the servcie. The first argument is the channel on which you're making the request (this matches the channel that our Echo Flow is listening on), the second argument is the payload object, and the third argument is the callback function that processes the response, in this case a function called callEchoResponse:
+```java
+function callEchoResponse(message)
+ {
+    document.getElementById("response").innerHTML = "<b>Response:&nbsp;</b>" + message.data + "\n";
+ } 
+```
+
+===Handling Errors===
+
+To check if an error occurred, set the error parameter in the callback function to verify that the error is null before processing. If it is not null, an error occurred and the error should be logged or displayed to the user.
+```java
+function callEchoResponse(message, error)
+ {
+  if(error)
+    handleError(error)
+  else
+    document.getElementById("response").innerHTML = "<b>Response:&nbsp;</b>" + message.data + "\n";
+ }
+
+ function handleError(error) {
+   alert(error);
+ }
+```
+
+===Data Types===
+
+The Mule client using JSON-RPC to marshal requests to and from the client, so any data types you use must be serializable by JSON. There is no definitive list of which data types in Java are supported, but as a rule you should stick to simple bean constructs, Java primitives, and arrays.
+
+===Listening to Server Events===
+
+The Mule JavaScript client allows developers to subscribe to events from Mule Flows. These events just need to be published on an AJAX endpoint i.e. Here is a flow that receives events on JMS and publishes them to an AJAX channel -
+
+Now you can register for interest in these football scores by adding a receiver via the Mule JavaScript client -
+```xml
+<script type="text/javascript">
+    var mule = new MuleClient();
+    mule.addReceiver("/football/scores", scoresCallback);
+</script>
+```
+
+The first argument of the addReceiver method is the AJAX path that the flow publishes to. The second argument is the name of the callback function that processes the message. In this example, it's the scoresCallback function, which is defined next:
+```java
+function scoresCallback(message)
+ {
+    console.debug("data:" + message.data);
+     if (!message.data)
+    {
+        console.debug("bad message format " + message);
+        return;
+    }
+     // logic goes here
+    ...
+ }
+```
+
+====JSON Support====
+Mule 3.0 now has JSON Support including object/json bindings, this makes it really easy to marshal data to JSON markup before dispatching to the browser, where JSON is a native format.
+
+===Sending a Message===
+
+Let's say you want to send a message out without getting a response. In this case, you call the send function on the Mule client:
+```xml
+<script type="text/javascript">
+    mule.send("/foo", data);
+</script>
+```
+
+This works very similarly to request, except that you do not specify a callback function, since you are not receiving data back.
