@@ -1,0 +1,14 @@
+===Building a release===
+
+The iBeans release bundles sources and javadocs. Currently, the javadocs cannot be built as part of the regular build process because of some shortcomings of the maven-javadoc-plugin.
+
+Building a release is a multi-step process:
+
+1. clean out the working copy
+ mvn clean
+2. build the aggregated javadocs from the toplevel directory
+ mvn javadoc:aggregate
+3. build the release package which will include sources and javadocs
+ mvn -DperformRelease -DskipTests -Pdistributions install
+
+The release packages will reside in dist/target after the build has finished.
