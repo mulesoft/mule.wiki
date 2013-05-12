@@ -1,0 +1,535 @@
+==Message Exchange Patterns in Mule==
+Message Exchange Patterns (MEPs) as defined as part of the WSDL specifications and provide a set of well-defined interaction patterns between client and server. When talking about ESBs or EAI there are typically a number of services that collaborate and the definition of which service is the client and which is the server becomes blurred. This document describes a way of describing Mule interactions (messaging styles) using the well-known MEPs.
+
+===Focus on Services===
+Web Services MEPs talk about client and server. Clients make requests to a server and (may) get a result, whilst the server will receive data from a client (and sometimes may push data to a client). On the other hand, Mule like other SOA-centric platforms focus on services. This means the world is viewed in terms of data coming into and sent out of a service. The service could be viewed as a client or a server depending on whether data flowing inbound or outbound. Thus, it makes a lot of sense to model service interactions on the inbound and outbound separately.
+
+
+
+The way to think about this is that we are defining MEPs between two parties, it doesn't matter if it's a client or server, a service or legacy application that initiates or is the recipient of a request. And a request is just an event, something that was triggered by a local or external process. By defining MEPs on the inbound and outbound we can go on to define a set of combined MEPs (in and out) for Mule.
+
+The diagram above shows a party (Application or Mule) that initiates a request. This gets receive by an inbound endpoint. Next the component is invoked and the result is routed via the outbound router to another party (Application or Mule).
+
+===WSDL MEPs===
+Before we go any further lets introduce the MEPs defined in the WSDL 1.1 and WSDL 2.0 specifications.
+
+* In-only: This is equivalent to one-way or asynchronous. A standard one-way messaging exchange where the consumer sends a message to the provider that provides only a status response.
+* Robust-In-Only: This pattern is for guaranteed one-way message exchanges. The consumer initiates with a message. The provider can responds with status or a fault. Note Guaranteed only means that the consumer knows if the message got delivered. Don't confuse this with reliable.
+* In-Out: This is equivalent to request-response. A standard two-way message exchange where the consumer initiates with a message, the provider responds with a message or fault.
+* In-Optional-Out: A standard two-way message exchange where the provider's response is optional.
+
+===Extended MEPs (WSDL 2.0)===
+
+* Out-Only: The provider (server) initiates the message to the client
+* Robust-Out-Only: The provider initiates the message to the client and the client must respond with either a status or a fault.
+* Out-In: The provider initiates a call and the client must respond.
+* Out-Optional-In: The provider initiates the call and the client can choose to respond.
+
+==Mule MEPs==
+The following sections will introduce each exchange pattern in Mule based on the convention defined above. Each pattern will either have an inbound MEP, outbound MEP or both. It is possible to have multiple inbound and outbound MEPS for a single flow, this will be discussed later on.
+For the sake of clarity each pattern is described in terms of what interactions will occur for each scenario. For those familiar with Mule, I will provide examples of the equivalent configuration in Mule. The plan for this document is to come up with a simpler configuration for these MEPs in Mule.
+
+====Notation====
+Each pattern below is presented with a diagram that depicts the message flow for the pattern using the diagram notation above. Each pattern also has a description and further information below it. Then there is an XML configuration for each. Note that all components are written using Groovy just so that the components are transparent for the user. Finally, there is a code example for each which shows how a test-case is written to test each pattern.
+
+===In-Only===
+
+* Description: Receives a message from another party. No result is expected and any result returned from the flow will be ignored.
+* Error Handling: If an error occurs it is handled by the ExceptionStrategy configured on the flow. An error endpoint can be used to route errors and the party that initiated the call can listen on the error endpoint.
+* Mule Config: The Mule flow must have an asynchronous inbound endpoint and no outbound routers configured.
+
+====Example Configuration====
+
+ {html}<script src="https://gist.github.com/4676815.js"></script>{html}
+
+====Example Code====
+The following example shows how to test the above configuration using a FunctionalTestCase.
+
+ public class InOnlyTestCase extends FunctionalTestCase
+ {
+    public static final long TIMEOUT = 3000;
+    protected String getConfigResources()
+    {
+        return "org/mule/test/integration/messaging/meps/pattern_In-Only.xml";
+    }
+    public void testExchange() throws Exception
+    {
+        MuleClient client = new MuleClient();
+        final Latch latch = new Latch();
+        client.getMuleContext().registerListener(new FunctionalTestNotificationListener()
+        {
+            public void onNotification(ServerNotification notification)
+            {
+                latch.countDown();
+            }
+        });
+        client.dispatch("inboundEndpoint", "some data", null);
+        assertTrue(latch.await(TIMEOUT, TimeUnit.MILLISECONDS));
+    }
+ }
+
+===In-Out===
+
+* Description: Receives a message from another party and the result of the flow invocation is returned. If the flow returns null a message with a NullPayload payload is returned.
+* Error Handling: A response message is always sent back. Clients can check the MuleMessage.getExceptionPayload() property to get all information about the error. If an exception originates from the callee side, the exception will be thrown and can be caught by the callee.
+* Mule Config: The Mule flow must have an synchronous inbound endpoint and no outbound routers configured.
+
+====Example Configuration====
+ {html}<script src="https://gist.github.com/4676861.js"></script>{html}
+
+====Example Code====
+The following example shows how to test the above configuration using a FunctionalTestCase.
+
+ <nowiki>public class InOutTestCase extends FunctionalTestCase
+ {
+    public static final long TIMEOUT = 3000;
+    protected String getConfigResources()
+    {
+        return "org/mule/test/integration/messaging/meps/pattern_In-Out.xml";
+    }
+    public void testExchange() throws Exception
+    {
+        MuleClient client = new MuleClient();
+        MuleMessage result = client.send("inboundEndpoint", "some data", null);
+        assertNotNull(result);
+        assertEquals("foo header not received", result.getPayloadAsString());
+        Map props = new HashMap();
+        props.put("foo", "bar");
+        result = client.send("inboundEndpoint", "some data", props);
+        assertNotNull(result);
+        assertEquals("foo header received", result.getPayloadAsString());
+    }
+ }</nowiki>
+
+===In-Out (async)===
+
+* Description: Receives a message from another party and the result of the flow invocation is returned via a back channel. This means that an inbound and response communication channel is used. If the flow returns null a message with a NullPayload payload is returned.
+* Error Handling: A response message is always sent back. Clients can check the MuleMessage.getExceptionPayload() property to get all information about the error. If an exception originates from the callee side, the exception will be thrown and can be caught by the callee.
+* Mule Config: The Mule flow must have an asynchronous inbound endpoint and no outbound routers configured. Additionally the callee must configure a MULE_REPLY_TO header or a reply to destination understood by the transport being used i.e. For JMS JMSReplyTo property on the javax.jms.Message.
+
+====Example Configuration====
+
+ {html}<script src="https://gist.github.com/4676891.js"></script>{html}
+
+====Example Code====
+The following example shows how to test the above configuration using a FunctionalTestCase.
+
+ <nowiki>public class InOutAsyncTestCase extends FunctionalTestCase
+ {
+    public static final long TIMEOUT = 3000;
+    protected String getConfigResources()
+    {
+        return "org/mule/test/integration/messaging/meps/pattern_In-Out-Async.xml";
+    }
+    public void testExchange() throws Exception
+    {
+        MuleClient client = new MuleClient();
+        Map props = new HashMap();
+        //Almost any endpoint can be used here
+        props.put(MuleProperties.MULE_REPLY_TO_PROPERTY, "jms://client-reply");
+        MuleMessage result = client.send("inboundEndpoint", "some data", props);
+        assertNotNull(result);
+        assertEquals("got it!", result.getPayloadAsString());
+        assertNotNull(result.getProperty("foo"));
+        assertEquals("bar", result.getProperty("foo"));
+    }
+ }</nowiki>
+
+===In-Optional-Out===
+
+* Description: Receives a message from another party and the result of the flow invocation is returned. If the flow returns null and there was no error while processing the request, nothing is returned to the callee.
+* Error Handling: If an error occurs while the flow is processing the request a response message is always sent back. Clients can check the MuleMessage.getExceptionPayload() property to get all information about the error. If an exception originates from the callee side, the exception will be thrown and can be caught by the callee.
+* Mule Config: The Mule flow must have an synchronous inbound endpoint and no outbound routers configured.
+
+====Example Configuration====
+
+ {html}<script src="https://gist.github.com/4676918.js"></script>{html}
+
+====Example Code====
+The following example shows how to test the above configuration using a FunctionalTestCase.
+
+ <nowiki>public class InOptionalOutTestCase extends FunctionalTestCase
+ {
+    public static final long TIMEOUT = 3000;
+    protected String getConfigResources()
+    {
+        return "org/mule/test/integration/messaging/meps/pattern_In-Optional-Out.xml";
+    }
+    public void testExchange() throws Exception
+    {
+        MuleClient client = new MuleClient();
+        MuleMessage result = client.send("inboundEndpoint", "some data", null);
+        assertNotNull(result);
+        assertEquals(StringUtils.EMPTY, result.getPayloadAsString());
+        Map props = new HashMap();
+        props.put("foo", "bar");
+        result = client.send("inboundEndpoint", "some data", props);
+        assertNotNull(result);
+        assertEquals("foo header received", result.getPayloadAsString());
+    }
+ }</nowiki>
+
+===In-Only, Out-Only===
+
+* Description: Receives a message from another party but will not return a result. The flow component must always return a result.
+*Error Handling: If an error occurs it is handled by the ExceptionStrategy configured on the flow. An error endpoint can be used to route errors and the party that initiated the call can listen on the error endpoint.
+* Mule Config: The Mule flow must have an asynchronous inbound endpoint and at least one outbound routers configured.
+
+====Example Configuration====
+ {html}<script src="https://gist.github.com/4678142.js"></script>{html}
+
+====Example Code====
+The following example shows how to test the above configuration using a FunctionalTestCase.
+
+ <nowiki>public class InOnlyOutOnlyTestCase extends FunctionalTestCase
+ {
+    public static final long TIMEOUT = 3000;
+    protected String getConfigResources()
+    {
+        return "org/mule/test/integration/messaging/meps/pattern_In-Only_Out-Only.xml";
+    }
+    public void testExchange() throws Exception
+    {
+        MuleClient client = new MuleClient();
+        client.dispatch("inboundEndpoint", "some data", null);
+        Map props = new HashMap();
+        props.put("foo", "bar");
+        client.dispatch("inboundEndpoint", "some data", props);
+        MuleMessage result = client.request("receivedEndpoint", TIMEOUT);
+        assertNotNull(result);
+        assertEquals("foo header received", result.getPayloadAsString());
+        result = client.request("notReceivedEndpoint", TIMEOUT);
+        assertNotNull(result);
+        assertEquals("foo header not received", result.getPayloadAsString());
+    }
+ }<nowiki>
+
+===In-Only, Optional-Out===
+
+* Description: Receives a message from another party but will not return a result. If the flow component does return a result then a the result will be sent on otherwise nothing further happens.
+* Error Handling: If an error occurs it is handled by the ExceptionStrategy configured on the flow. An error endpoint can be used to route errors and the party that initiated the call can listen on the error endpoint.
+* Mule Config: The Mule flow must have an asynchronous inbound endpoint and at least one outbound routers configured.
+
+====Example Configuration====
+
+ {html}<script src="https://gist.github.com/4678161.js"></script>{html}
+
+====Example Code====
+The following example shows how to test the above configuration using a FunctionalTestCase.
+
+ <nowiki>public class InOnlyOptionalOutTestCase extends FunctionalTestCase
+ {
+    public static final long TIMEOUT = 3000;
+    protected String getConfigResources()
+    {
+        return "org/mule/test/integration/messaging/meps/pattern_In-Only_Optional-Out.xml";
+    }
+    public void testExchange() throws Exception
+    {
+        MuleClient client = new MuleClient();
+        client.dispatch("inboundEndpoint", "some data", null);
+        Map props = new HashMap();
+        props.put("foo", "bar");
+        client.dispatch("inboundEndpoint", "some data", props);
+        MuleMessage result = client.request("receivedEndpoint", TIMEOUT);
+        assertNotNull(result);
+        assertEquals("foo header received", result.getPayloadAsString());
+        result = client.request("notReceivedEndpoint", TIMEOUT);
+        assertNull(result);
+    }
+ }</nowiki>
+
+===In-Out, Out-Only===
+
+* Description: Receives a message from another party and returns a result from the flow. Additionally the same result will be router via the flow outbound routers.
+Error Handling: If an error occurs it is handled by the ExceptionStrategy configured on the flow. An error endpoint can be used to route errors and the party that initiated the call can listen on the error endpoint. * The exception and context information will be attached to the return message, however the message will not be routed by the outbound endpoint.
+* Mule Config: The Mule flow must have a synchronous inbound endpoint and at least one outbound routers configured.
+
+====Example Configuration====
+
+ {html}<script src="https://gist.github.com/4678222.js"></script>{html}
+
+====Example Code====
+The following example shows how to test the above configuration using a FunctionalTestCase.
+
+ <nowiki>public class InOutOutOnlyTestCase extends FunctionalTestCase
+ {
+    public static final long TIMEOUT = 3000;
+    protected String getConfigResources()
+    {
+        return "org/mule/test/integration/messaging/meps/pattern_In-Out_Out-Only.xml";
+    }
+    public void testExchange() throws Exception
+    {
+        MuleClient client = new MuleClient();
+        MuleMessage result = client.send("inboundEndpoint", "some data", null);
+        assertNotNull(result);
+        assertEquals("foo header not received", result.getPayloadAsString());
+        Map props = new HashMap();
+        props.put("foo", "bar");
+        result = client.send("inboundEndpoint", "some data", props);
+        assertNotNull(result);
+        assertEquals("foo header received", result.getPayloadAsString());
+        result = client.request("receivedEndpoint", TIMEOUT);
+        assertNotNull(result);
+        assertEquals("foo header received", result.getPayloadAsString());
+        result = client.request("notReceivedEndpoint", TIMEOUT);
+        assertNotNull(result);
+        assertEquals("foo header not received", result.getPayloadAsString());
+    }
+ }</nowiki>
+
+===In-Optional-Out, Out-Optional-In===
+
+* Description: Receives a message from another party. The flow processes the message and then it gets routed via the outbound router. The outbound router will wait for a result from the call and will return the result to the originating party if one is received. This pattern is analogous to using Remote Sync on a Mule endpoint. If no result is returned from the outbound call, null is returned.
+* Error Handling: If an error occurs it is handled by the ExceptionStrategy configured on the flow. An error endpoint can be used to route errors and the party that initiated the call can listen on the error endpoint. The exception and context information will be attached to the return message. If there was no result a NullPayload message will be returned with the exception information attached.
+* Mule Config: The Mule flow must have a synchronous inbound endpoint and an outbound router configured.
+
+====Example Configuration====
+
+ {html}<script src="https://gist.github.com/4678262.js"></script>{html}
+
+====Example Code====
+The following example shows how to test the above configuration using a FunctionalTestCase.
+
+ <nowiki>public class InOptionalOutOutOptionalInTestCase extends FunctionalTestCase
+ {
+    public static final long TIMEOUT = 3000;
+    protected String getConfigResources()
+    {
+        return "org/mule/test/integration/messaging/meps/pattern_In-Optional-Out_Out-Optional-In.xml";
+    }
+    public void testExchange() throws Exception
+    {
+        MuleClient client = new MuleClient();
+        MuleMessage result = client.send("inboundEndpoint", "some data", null);
+        assertNotNull(result);
+        assertEquals(NullPayload.getInstance(), result.getPayload());
+        assertEquals("Received", result.getProperty("externalApp"));
+        Map props = new HashMap();
+        props.put("foo", "bar");
+        result = client.send("inboundEndpoint", "some data", props);
+        assertNotNull(result);
+        assertEquals("bar header received", result.getPayload());
+        assertEquals("Received", result.getProperty("externalApp"));
+    }
+ }</nowiki>
+
+===In-Out, Out-In===
+
+* Description: Receives a message from another party. The flow processes the message and then it gets routed via the outbound router. The outbound router will wait for a result from the call and will return the result to the originating party if one is received. This pattern is analogous to using Remote Sync on a Mule endpoint. If a result is not returned from the outbound call an error will be thrown.
+* Error Handling: If an error occurs it is handled by the ExceptionStrategy configured on the flow. An error endpoint can be used to route errors and the party that initiated the call can listen on the error endpoint. The exception and context information will be attached to the return message if there is a result.
+* Mule Config: The Mule flow must have a synchronous inbound endpoint and an outbound router configured.
+
+====Example Configuration====
+
+ {html}<script src="https://gist.github.com/4678262.js"></script>{html}
+
+====Example Code====
+The following example shows how to test the above configuration using a FunctionalTestCase.
+
+ <nowiki>public class InOutOutInTestCase extends FunctionalTestCase
+ {
+    public static final long TIMEOUT = 3000;
+    protected String getConfigResources()
+    {
+        return "org/mule/test/integration/messaging/meps/pattern_In-Out_Out-In.xml";
+    }
+    public void testExchange() throws Exception
+    {
+        MuleClient client = new MuleClient();
+        Map props = new HashMap();
+        props.put("foo", "bar");
+        MuleMessage result = client.send("inboundEndpoint", "some data", props);
+        assertNotNull(result);
+        assertEquals("bar header received", result.getPayload());
+    }
+ }</nowiki>
+
+===In-Optional-Out, Out-Only===
+
+* Description: 
+Receives a message from another party. The flow processes the message and then it gets routed via the outbound router. If a result is returned from the component it is returned back to the calling party.
+* Error Handling: If an error occurs it is handled by the ExceptionStrategy configured on the flow. An error endpoint can be used to route errors and the party that initiated the call can listen on the error endpoint. The exception and context information will be attached to the return message if there is a result.
+* Mule Config: The Mule flow must have a synchronous inbound endpoint and an outbound router configured with an endpoint.
+
+====Example Configuration====
+
+ {html}<script src="https://gist.github.com/4678349.js"></script>{html}
+
+====Example Code====
+The following example shows how to test the above configuration using a FunctionalTestCase.
+
+ <nowiki>public class InOptionalOutOutOnlyTestCase extends FunctionalTestCase
+ {
+    public static final long TIMEOUT = 3000;
+    protected String getConfigResources()
+    {
+        return "org/mule/test/integration/messaging/meps/pattern_In-Optional-Out_Out-Only.xml";
+    }
+    public void testExchange() throws Exception
+    {
+        MuleClient client = new MuleClient();
+        MuleMessage result = client.send("inboundEndpoint", "some data", null);
+        assertNotNull(result);
+        assertEquals(NullPayload.getInstance(), result.getPayload());
+        Map props = new HashMap();
+        props.put("foo", "bar");
+        result = client.send("inboundEndpoint", "some data", props);
+        assertNotNull(result);
+        assertEquals("foo header received", result.getPayload());
+    }
+ } </nowiki>
+
+==Advanced Patterns==
+
+===In-Optional-Out, Out-Only (Async Reply Router)===
+
+* Description: Receives a message from another party and processes the message. Then the message is sent to another service (or application) for processing. A Reply-To endpoint is attached to the message and this is used by the second service to return a result. Note that if the external service is not a Mule instance the protocol being used will have to have the notion of a back channel or reply-to destination, i.e. JMS, WS-Addressing, Socket-based protocols.
+** Since the response is optional, the <async-reply> router timeout should be reduced since, it will block for the whole time if no reply is given.
+** This MEP combination should ONLY be used in low message volume scenarios. In high volume scenarios the pattern In-Out, Out-Only (Async Reply Router) should be used and a response always returned, even if it is an empty or acknowledgment message.
+* Error Handling: A response message is always sent back if an error occurs. Clients can check the MuleMessage.getExceptionPayload() property to get all information about the error. If an exception originates from the callee side, the exception will be thrown and can be caught by the callee.
+* Mule Config: The Mule flow must have an synchronous inbound endpoint, at least outbound routers configured with a reply-to endpoint and an Async Reply router to listen on the reply to endpoint. Only the inbound endpoint needs to be synchronous al others can be asynchronous.
+
+====Example Configuration====
+
+ {html}<script src="https://gist.github.com/4678375.js"></script>{html}
+
+====Example Code====
+The following example shows how to test the above configuration using a FunctionalTestCase.
+
+ <nowiki>public class InOptionalOutOutOnlyAsyncRouterTestCase extends FunctionalTestCase
+ {
+    public static final long TIMEOUT = 3000;
+     protected String getConfigResources()
+    {
+        return "org/mule/test/integration/messaging/meps/pattern_In-Optional-Out_Out-Only-Async-Router.xml";
+    }
+     public void testExchange() throws Exception
+    {
+        MuleClient client = new MuleClient();
+         MuleMessage result = client.send("inboundEndpoint", "some data", null);
+        assertNotNull(result);
+        assertEquals(NullPayload.getInstance(), result.getPayload());
+        assertNull(result.getExceptionPayload());
+        Map props = new HashMap();
+        props.put("foo", "bar");
+        result = client.send("inboundEndpoint", "some data", props);
+        assertNotNull(result);
+        assertEquals("got it!", result.getPayloadAsString());
+        assertNotNull(result.getProperty("foo"));
+        assertEquals("bar", result.getProperty("foo"));
+    }
+ }</nowiki>
+
+===In-Out, Out-Only (Async Reply Router)===
+
+* Description: Receives a message from another party and processes the message. Then the message is sent to another service (or application) for processing. A Reply-To endpoint is attached to the message and this is used by the second service to return a result. Note that if the external service is not a Mule instance the protocol being used will need to have the notion of a back channel or reply-to destination, i.e. JMS, WS-Addressing, Socket-based protocols.
+* Error Handling: A response message is always sent back. Clients can check the MuleMessage.getExceptionPayload() property to get all information about the error. If an exception originates from the callee side, the exception will be thrown and can be caught by the callee.
+* Mule Config: The Mule flow must have an synchronous inbound endpoint, at least outbound routers configured with a reply-to endpoint and an Async Reply router to listen on the reply to endpoint. Only the inbound endpoint needs to be synchronous al others can be asynchronous.
+
+====Example Configuration====
+
+ {html}<script src="https://gist.github.com/b09817e649192e48d9ac.js"></script>{html}
+
+====Example Code====
+The following example shows how to test the above configuration using a FunctionalTestCase.
+
+ <nowiki>public class InOutOutOnlyAsyncRouterTestCase extends FunctionalTestCase
+ {
+    public static final long TIMEOUT = 3000;
+    protected String getConfigResources()
+    {
+        return "org/mule/test/integration/messaging/meps/pattern_In-Out_Out-Only-Async-Router.xml";
+    }
+    public void testExchange() throws Exception
+    {
+        MuleClient client = new MuleClient();
+        MuleMessage result = client.send("inboundEndpoint", "some data", null);
+        assertNotNull(result);
+        assertEquals("got it!", result.getPayloadAsString());
+        assertNotNull(result.getProperty("foo"));
+        assertEquals("bar", result.getProperty("foo"));
+    }
+ } </nowiki>
+
+==Orchestration Using Component Bindings==
+
+
+TODO
+
+====Example Configuration====
+
+ {html}<script src="https://gist.github.com/4678436.js"></script>{html}
+
+====Example Code====
+The following example shows how to test the above configuration using a FunctionalTestCase.
+
+ <nowiki>public class BindingInOnlyInOutOutOnlyTestCase extends FunctionalTestCase
+ {
+    public static final long TIMEOUT = 3000;
+    protected String getConfigResources()
+    {
+        return "org/mule/test/integration/messaging/meps/pattern_binding-In-Only_In-Out_Out-Only.xml";
+    }
+    public void testExchange() throws Exception
+    {
+        MuleClient client = new MuleClient();
+        client.dispatch("inboundEndpoint", new int[]{1,2,3,4,5}, null);
+        MuleMessage result = client.request("receivedEndpoint", TIMEOUT);
+        assertNotNull(result);
+        assertEquals("Total: 15", result.getPayloadAsString());
+    }
+ } </nowiki>
+
+==What Next?==
+Mule can model every MEP combination that makes sense. What is difficult in Mule right now it to know how to do this. The logical next step would be to change the way endpoints are configured. Instead, of having the synchronous attribute on the endpoint, users could set an exchange attribute that would define one of the options above. There are some obvious benefits:
+
+* This method removes the complexity of the current configuration options
+* Using well defined exchange patterns explicitly will have readability of Mule configurations
+* Mule can provide much better validation over the correct MEP combinations that can be used with different transports.
+
+For example, depending on the transport being used developers could define endpoints such as:
+
+<jms:inbound-endpoint queue="my.queue" exchange="In-Only"/>
+
+<http:inbound-endpoint host="localhost" port="8080" path="/mule" exchange="In-Out"/>  
+
+
+Obviously, there would be a similar method for defining outbound endpoints:
+
+<jms:outbound-endpoint queue="my.queue" exchange="Out-Only"/> 
+
+<http:inbound-endpoint host="localhost" port="8080" path="/mule" exchange="Out-In"/> 
+
+===Possible MuleClient Changes===
+The Mule client is a common way for users to interact with Mule flows. The MuleClient provides a number of interfaces for sending or requesting information from an endpoint. These methods such as MuleClient.send, MuleClient.dispatch, MuleClient.request determine how the request is made. For example, using the send() methods causes a synchronous request and returns a result. While dispatch() causes an asynchronous request and does not return a result. So right now the MuleClient is partly responsible (from the client-side) for how a MEP works in Mule.
+
+===Simplifying the Client===
+If Mule can have a MEP defined on the inbound and outbound, it become redundant to have these additional methods on the MuleClient. Instead, we could have a single exchange interface that will honor the request based on the MEPs configured on the endpoints involved.
+
+The Mule client code may look something like this:
+
+ <nowiki> MuleClient2 client = new MuleClient2();
+ MuleExchange exchange = client.invoke("jms://topic:in", "some data", null);
+ MuleMessage result = exchange.getNextResultMessage();
+ assertNotNull(result);
+ assertEquals("some data received", result.getPayload());
+ assertEquals(1, exchange.getresultsSize());
+ //Get message history
+ assertEquals("some data", exchange.getSourceMessage().getPayload());</nowiki>
+
+The MuleExchange object here provides an interface for all messages generated from the invocation.
+
+If we wanted to configure the MuleExchange we might do the following:
+
+ <nowiki> MuleClient2 client = new MuleClient2();
+ MuleExchange exchange = client.createExchange();
+ exchange.setEnableHistory(false);
+ client.invoke(exchange, "jms://topic:in", "some data", null);
+ MuleMessage result = exchange.getNextResultMessage();
+ assertNotNull(result);
+ assertEquals("some data received", result.getPayload());
+ assertEquals(1, exchange.getresultsSize());
+ //Message History disabled
+ assertNull(exchange.getSourceMessage());  </nowiki>
