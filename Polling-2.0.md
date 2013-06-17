@@ -1,4 +1,4 @@
-h1. Stories
+# Stories
 
 1) As a user, I want to execute a given flow
    a. every hour regardless of the day/week
@@ -17,20 +17,20 @@ h1. Stories
 8) As an extension developer I want to enrich with notifications of the poll execution.
 
 
-h1. Proposals
+# Proposals
 
 
-h2. Mule API to support extension developer's features.
+## Mule API to support extension developer's features.
 
 Nowadays we don't have a mule java API in order to manage the polls, this implies that are features that we cannot perform or are hard to develop.
 
-h3. Polling Manager and Scheduler
+### Polling Manager and Scheduler
 
 We could have a poll manager. This will handle all types of polling (in the future, for now we can make it handle the poll elements only)
 
-h4. Definition
+### Definition
 
-{code:java}
+```java
 /**
  * Handles the polls in the application.
  */
@@ -90,7 +90,7 @@ public final class PollingManager implements Startable, Stoppable, MuleContextAw
     }
 }
 
-{code}
+```
 
 The Scheduler knows when to execute the receiver and for whom.
 
