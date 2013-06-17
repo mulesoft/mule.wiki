@@ -2,7 +2,7 @@
 
  
 1. As a user, I want to execute a given flow
-      every hour regardless of the day/week
+      a.every hour regardless of the day/week
       on Monday, Weds, Friday at 12 AM
       Every 5 minutes
 2. As a user, I want to be able to try out my poll:
