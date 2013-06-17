@@ -37,14 +37,14 @@ Right now, the accessTokenId that a token is given when persisted is provided by
 * For multitenant iApps, each tenant has a separate ObjectStore so there's no conflict in repeating the keys.
 
 This is an example of how we handle this situation right now:
-<pre>
+
 <code>
 <enricher target="#[flowVars['tokenId']]">
     <objectstore:retrieve key="#[flowVars['someUserIdentifier']]" />
 </enricher>
 <google-calendars:get-events accessTokenId="#[flowVars['tokenId']]" />
 </code>
-</pre>
+
 With this solution, the above is reduced to:
 
 `<google-calendars:get-events />`
