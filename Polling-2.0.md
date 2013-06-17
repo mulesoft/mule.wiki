@@ -2,9 +2,10 @@
 
  
 1. As a user, I want to execute a given flow
-      a.every hour regardless of the day/week
-      on Monday, Weds, Friday at 12 AM
-      Every 5 minutes
+      
+1a.every hour regardless of the day/week
+1b.on Monday, Weds, Friday at 12 AM
+1c.Every 5 minutes
 2. As a user, I want to be able to try out my poll:
    a. I do not have to wait for the next poll to execute (which may be a day away) to test what will happen
    b. I do not get confused about what is happening because polls continue to execute while I'm trying to debug what is happening
