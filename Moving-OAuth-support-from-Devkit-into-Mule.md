@@ -50,9 +50,19 @@ Nothing. It works perfectly. Your 3.4.0 (or lower) extensions carry all of their
 
 ### What happens if I try to use a 3.5.0 (or higher) connector with Mule 3.4.0 (or lower)?
 
-It won't work. First of all, all 3.5.0 connectors should specify 3.5 as the minimum compatible version so the connector should fail at start time. Forward compatibility will not be supported
+It won't work. First of all, all 3.5.0 connectors should specify 3.5 as the minimum compatible version so the connector should fail at start time. Other than that, 3.5.0 extensions will look for ESB classes that will not be found on classpath in prior versions. Forward compatibility will not be supported.
 
-### Special case: OAuthState family of classes
+### Migration issues: OAuthState family of classes
 
+Devkit 3.4.0 and below generates one OAuthState class per connector (so, there is a SalesforceConnectorOAuthState, a BoxConnectorOAuthState and so forth). This class is used to persist a connector's OAuth information into the ObjectStore so that access and refresh tokens can be saved/retrieved. The reason to generate this class on each connector is that some OAuth providers use custom fields that need to be retrieved (salesforce in an example of this).
 
+The problem of this solution is token sharing. For example consider the Google connector suite. It has calendar, contacts, tasks, spreadsheet, drive, gmail and prediction connectors (and counting!). Each one of them are a different connector and thus there are 7 different OAuthState classes. However, the OAuth provider is always the same one: Google. You don't want to authorize against google 7 times, you just want to authorize one with all the necessary scopes and then share the token between connectors. 
 
+In order to overcome this problem, mule-commons will now have a unique OAuthState class which will carry all the standard attribute plus a map for the custom stuff. At a first glance, the problem gets solved at this point, however there's a migration issue. Suppose that you have a working iApp which uses any OAuth connector, let's say Box. So, you have an ObjectStore filled with BoxConnectorOAuthState classes. If you then migrate to a newer version of the Box connector compiled with Devkit 3.5.0, the new code won't be able to read that access token anymore since it won't be able to cast an instance of BoxConnectorOAuthState to OAuthState.
+
+To overcome this issue in a transparent way, Devkit will continue to generate instances of BoxConnectorOAuthState only that they will be marked as deprecated. Then, if the new code at the ESB reads an instance of BoxConnectorOAuthState, it will transform it to OAuthState and replace the value at the ObjectStore. In this way, the code will start to automatically migrate the access tokens without requesting the user to re authenticate.
+
+Caveats:
+
+* We need to keep supporting this scenario until 3.4.x reaches end of life. After that we can start to only support OAuthState. Since this logic is in the ESB, we don't have to do anything on the connectors once we decided to drop this behavior.
+* Once the user has upgraded to 3.5.0 and the migration starts to take place, there's no easy way for the user to rollback to the 3.4.0 versions of the OAuthState without asking the users to re-authenticate.
