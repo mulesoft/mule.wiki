@@ -7,7 +7,7 @@ Although Devkit does a great job generating OAuth enabled connectors, the usabil
 * Also, the user right now has to account for the case in which the token is still not there which translates in exceptions or filters that the user has to manage
 * Because the OAuth client functionality is right now replicated on each and every single connector, we often found backwards compatibility issues when upgrading mule or a connector
 
-Goals
+# Goals
 
 We want to enhance the OAuth experience in connectors so that the following are achieved:
 
@@ -37,13 +37,14 @@ Right now, the accessTokenId that a token is given when persisted is provided by
 * For multitenant iApps, each tenant has a separate ObjectStore so there's no conflict in repeating the keys.
 
 This is an example of how we handle this situation right now:
-
-`
+<pre>
+<code>
 <enricher target="#[flowVars['tokenId']]">
     <objectstore:retrieve key="#[flowVars['someUserIdentifier']]" />
 </enricher>
 <google-calendars:get-events accessTokenId="#[flowVars['tokenId']]" />
-`
+</code>
+</pre>
 With this solution, the above is reduced to:
 
 `<google-calendars:get-events />`
