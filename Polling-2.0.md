@@ -88,7 +88,7 @@ public final class PollingManager implements Startable, Stoppable, MuleContextAw
 
 The Scheduler knows when to execute the receiver and for whom.
 
-{code:java}
+```java
 public interface PollScheduler extends Stoppable, Startable
 {
     /**
@@ -113,12 +113,12 @@ public interface PollScheduler extends Stoppable, Startable
     void run(MuleEvent event) throws MuleException;
 
 }
-{code}
+```
 
 
 The PollSchedulerId defines the Whom of the scheduler (the flow and endpoint address defines unicity) 
 
-{code:java}
+```java
 public class PollSchedulerId
 {
 
@@ -141,7 +141,7 @@ public class PollSchedulerId
         return endpointURI;
     }
 }
-{code}
+```
 
 h4. Usage
 
@@ -154,7 +154,7 @@ Covered scenarios:
 3) As an extension developer I want to change the polling strategy on runtime
 4) As an extension user I want to start/stop/run my polls
 
-{code:java}
+```java
 
 public class MyPollingService extends AbstractService implements PollingService {
 
@@ -179,7 +179,7 @@ public class MyPollingService extends AbstractService implements PollingService 
     }
 }
 
-{code}
+```
 
 h5. Starting with the polls disabled
 
@@ -188,7 +188,7 @@ h5. Starting with the polls disabled
 3) As an extension developer I want to change the polling strategy on runtime
 4) As an extension developer I want to enrich with notifications of the poll execution.
 
-{code:java}
+```java
 public class BoostrapExtension implements Initialisable, MuleContextAware
 {
 
@@ -231,7 +231,7 @@ public class BoostrapExtension implements Initialisable, MuleContextAware
         this.muleContext = context;
     }
 }
-{code}
+```
 
 
 h2. XML definition for final users
@@ -240,7 +240,7 @@ The new implementation of poll allows users to inject the polling strategy.
 
 h3. The default implementation to support backward compatibility:
 
-{code:xml}
+```xml
 
 <flow name="test">
    <poll frequency="1000">
@@ -248,14 +248,14 @@ h3. The default implementation to support backward compatibility:
    </poll>
 
 </flow>
-{code}
+```
 
 
 h3. Injecting polling strategy by using the quartz module:
 
 Now the quartz module will allow users to define a polling strategy that can be used by poll, and deprecate the quartz inbound endpoint.
 
-{code:xml}
+```xml
 
 <quartz:polling-strategy name="myPollingStrategy" cronExpression="" />
 
@@ -265,13 +265,13 @@ Now the quartz module will allow users to define a polling strategy that can be 
    </poll>
 
 </flow>
-{code}
+```
 
 h3. Defining your own polling strategy
 
 Users can create a bean that defines the polling strategy:
 
-{code:xml}
+```xml
 
 <spring:bean name="customPollingStrategy" class="org.mule.mine.MyPollingStrategyDefinition">
      <!-- Attributes if needed -->
@@ -283,9 +283,11 @@ Users can create a bean that defines the polling strategy:
    </poll>
 
 </flow>
-{code}
+```
+
 And the user can define his own scheduler
-{code:java}
+
+```java
 
 public class MyPollingStrategyDefinition implements PollSchedulerBuilder
 {
@@ -296,4 +298,4 @@ public class MyPollingStrategyDefinition implements PollSchedulerBuilder
     }
 
 }
-{code}
+```
