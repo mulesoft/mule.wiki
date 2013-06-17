@@ -1,20 +1,20 @@
 h1. Stories
 
-# As a user, I want to execute a given flow
-## every hour regardless of the day/week
-## on Monday, Weds, Friday at 12 AM
-## Every 5 minutes
-# As a user, I want to be able to try out my poll:
-## I do not have to wait for the next poll to execute (which may be a day away) to test what will happen
-## I do not get confused about what is happening because polls continue to execute while I'm trying to debug what is happening
-# As a user, I want to be able to test my poll:
-## I want to run a unit test that executes a poll
-## I want to start a test without having polls running.
-# As an extension developer, I want better APIs to start, stop and execute polls.
-# As a user, I want to prevent poll executions from executing concurrently
-# As an extension developer I want to change the polling strategy on runtime
-# As an extension developer I want to start/stop/run my polls
-# As an extension developer I want to enrich with notifications of the poll execution.
+1) As a user, I want to execute a given flow
+   a. every hour regardless of the day/week
+   b. on Monday, Weds, Friday at 12 AM
+   c. Every 5 minutes
+2) As a user, I want to be able to try out my poll:
+   a. I do not have to wait for the next poll to execute (which may be a day away) to test what will happen
+   b. I do not get confused about what is happening because polls continue to execute while I'm trying to debug what is happening
+3) As a user, I want to be able to test my poll:
+   a. I want to run a unit test that executes a poll
+   b. I want to start a test without having polls running.
+4) As an extension developer, I want better APIs to start, stop and execute polls.
+5) As a user, I want to prevent poll executions from executing concurrently
+6) As an extension developer I want to change the polling strategy on runtime
+7) As an extension developer I want to start/stop/run my polls
+8) As an extension developer I want to enrich with notifications of the poll execution.
 
 
 h1. Proposals
@@ -155,10 +155,10 @@ h5. Starting/running/stopping polls.
 
 Covered scenarios:
 
-* I do not have to wait for the next poll to execute (which may be a day away) to test what will happen
-* As an extension developer, I want better APIs to start, stop and execute polls.
-* As an extension developer I want to change the polling strategy on runtime
-* As an extension user I want to start/stop/run my polls
+1) I do not have to wait for the next poll to execute (which may be a day away) to test what will happen
+2) As an extension developer, I want better APIs to start, stop and execute polls.
+3) As an extension developer I want to change the polling strategy on runtime
+4) As an extension user I want to start/stop/run my polls
 
 {code:java}
 
@@ -189,10 +189,10 @@ public class MyPollingService extends AbstractService implements PollingService 
 
 h5. Starting with the polls disabled
 
-* I do not get confused about what is happening because polls continue to execute while I'm trying to debug what is happening
-* I want to start a test without having polls running.
-* As an extension developer I want to change the polling strategy on runtime
-* As an extension developer I want to enrich with notifications of the poll execution.
+1) I do not get confused about what is happening because polls continue to execute while I'm trying to debug what is happening
+2) I want to start a test without having polls running.
+3) As an extension developer I want to change the polling strategy on runtime
+4) As an extension developer I want to enrich with notifications of the poll execution.
 
 {code:java}
 public class BoostrapExtension implements Initialisable, MuleContextAware
