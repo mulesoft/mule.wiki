@@ -1,3 +1,5 @@
+Jira: http://www.mulesoft.org/jira/browse/MULE-6843
+
 # Motivation
 
 As for version 3.4.0, a lot of common logic such as OAuth support, connection management, retry interceptors, version checking, etc, is generated and packaged for every single connector. This leads to the following issues:
