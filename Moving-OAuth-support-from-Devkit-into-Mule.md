@@ -62,7 +62,7 @@ In order to overcome this problem, mule-commons will now have a unique OAuthStat
 
 To overcome this issue in a transparent way, Devkit will continue to generate instances of BoxConnectorOAuthState only that they will be marked as deprecated. Then, if the new code at the ESB reads an instance of BoxConnectorOAuthState, it will transform it to OAuthState and replace the value at the ObjectStore. In this way, the code will start to automatically migrate the access tokens without requesting the user to re authenticate.
 
-Caveats:
+**Caveats:**
 
 * We need to keep supporting this scenario until 3.4.x reaches end of life. After that we can start to only support OAuthState. Since this logic is in the ESB, we don't have to do anything on the connectors once we decided to drop this behavior.
 * Once the user has upgraded to 3.5.0 and the migration starts to take place, there's no easy way for the user to rollback to the 3.4.0 versions of the OAuthState without asking the users to re-authenticate.
