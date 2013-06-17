@@ -38,11 +38,13 @@ Right now, the accessTokenId that a token is given when persisted is provided by
 
 This is an example of how we handle this situation right now:
 
-<code>
+(({
 <enricher target="#[flowVars['tokenId']]">
     <objectstore:retrieve key="#[flowVars['someUserIdentifier']]" />
 </enricher>
 <google-calendars:get-events accessTokenId="#[flowVars['tokenId']]" />
+}))
+<code>
 </code>
 
 With this solution, the above is reduced to:
