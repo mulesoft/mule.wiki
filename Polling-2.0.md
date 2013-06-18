@@ -201,7 +201,35 @@ public class PollSchedulerID
         return endpointURI;
     }
 }
+
+
+```java
+/**
+ * <p>
+ * Interceptor to be executed on the registration/unregistration process.
+ * </p>
+ */
+public interface RegisteringInterceptor
+{
+
+    /**
+     * <p>
+     * Acts before {@PollScheduler} registration
+     * </p>
+     */
+    PollScheduler onRegister(PollScheduler pollScheduler);
+
+    /**
+     * <p>
+     * Acts before {@PollScheduler} unRegistration
+     * </p>
+     */
+    
+    PollScheduler onUnRegister(PollScheduler pollScheduler);
+}
+
 ```
+
 
 #### Usage
 
@@ -234,6 +262,7 @@ public class MyPollingService extends AbstractService implements PollingService 
 
 ```
 
+
 #### Starting with the polls disabled
 
 1. I do not get confused about what is happening because polls continue to execute while I'm trying to debug what is happening
@@ -250,32 +279,46 @@ public class BoostrapExtension implements Initialisable, MuleContextAware
     @Override
     public void initialise() throws InitialisationException
     {
-        muleContext.getNotificationManager().addListener(new ServerNotificationListener<PollingManagerNotification>(){
+        muleContext.getPollManager().add(new RegisteringInterceptor
+{
+
+    @Override
+    public PollScheduler onRegister(final PollScheduler pollScheduler)
+    {
+        return new PollScheduler()
+        {
+            @Override
+            public PollSchedulerID getID()
+            {
+                return pollScheduler.getID();
+            }
 
             @Override
-            public void onNotification(PollingManagerNotification notification)
+            public void execute() throws MuleException
             {
-                if ( isStartBeginOfPollingManager(notification) ){
-                   PollingManager manager = notification.getSource();
-
-                    Collection<PollScheduler> schedulers = manager.lookupSchedulers(new Predicate<PollSchedulerId>()
-                    {
-                        @Override
-                        public boolean evaluate(PollSchedulerId id)
-                        {
-                            String path = id.getEndpointURI().getPath();
-
-                            return path.startsWith("polling://");
-                        }
-                    });
-                    
-                    for (PollScheduler scheduler : schedulers ){
-                        manager.register(new MyScheduler(scheduler.getId()));
-                    }
-
-                }
+                pollScheduler.execute();
             }
-        });
+
+            @Override
+            public void start() throws MuleException
+            {
+                // Do Nothing
+            }
+
+            @Override
+            public void stop() throws MuleException
+            {
+                // Do Nothing
+            }
+        };
+    }
+
+    @Override
+    public PollScheduler onUnRegister(PollScheduler pollScheduler)
+    {
+        return pollScheduler;
+    }
+
     }
 
     @Override
