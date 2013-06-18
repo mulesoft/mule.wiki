@@ -87,7 +87,7 @@ public interface PollManager
      * @return A Collection if the {@link PollScheduler} that could not be removed from the PollManager.
      *         Empty List if successful
      */
-    Collection<PollScheduler> unRegister(Predicate<PollSchedulerID> schedulerCriteria);
+    Collection<PollScheduler> unRegister(Predicate schedulerCriteria);
 
 
     /**
@@ -114,7 +114,7 @@ public interface PollManager
      *                            The {@link Predicate} matcher to remove an interceptor
      *                            </p>
      */
-    void remove(Predicate<? extends RegisteringInterceptor> interceptorCriteria);
+    void remove(Predicate interceptorCriteria);
 }
 
 
