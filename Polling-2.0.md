@@ -223,14 +223,7 @@ public class MyPollingService extends AbstractService implements PollingService 
         MuleContext context = getContext(appName);
         PollingManager pollingManager = context.getPollingManager();
 
-        Collection<PollScheduler> schedulers = pollingManager.lookupSchedulers(new Predicate<PollSchedulerId>()
-        {
-            @Override
-            public boolean evaluate(PollSchedulerId id)
-            {
-                return id.getFlowConstructName().equalsIgnoreCase(flowName);
-            }
-        });
+        Collection<PollScheduler> schedulers = pollingManager.lookupSchedulers(PollSchedulerID.getFlowNamePredicate(flowName))
         
         for (PollScheduler scheduler : schedulers){
             scheduler.run();
