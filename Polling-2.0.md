@@ -181,12 +181,12 @@ public class MyPollingService extends AbstractService implements PollingService 
 
 ```
 
-h5. Starting with the polls disabled
+#### Starting with the polls disabled
 
-1) I do not get confused about what is happening because polls continue to execute while I'm trying to debug what is happening
-2) I want to start a test without having polls running.
-3) As an extension developer I want to change the polling strategy on runtime
-4) As an extension developer I want to enrich with notifications of the poll execution.
+1. I do not get confused about what is happening because polls continue to execute while I'm trying to debug what is happening
+2. I want to start a test without having polls running.
+3. As an extension developer I want to change the polling strategy on runtime
+4. As an extension developer I want to enrich with notifications of the poll execution.
 
 ```java
 public class BoostrapExtension implements Initialisable, MuleContextAware
@@ -234,11 +234,11 @@ public class BoostrapExtension implements Initialisable, MuleContextAware
 ```
 
 
-h2. XML definition for final users
+## XML definition for final users
 
 The new implementation of poll allows users to inject the polling strategy.
 
-h3. The default implementation to support backward compatibility:
+### The default implementation to support backward compatibility:
 
 ```xml
 
@@ -251,7 +251,7 @@ h3. The default implementation to support backward compatibility:
 ```
 
 
-h3. Injecting polling strategy by using the quartz module:
+### Injecting polling strategy by using the quartz module:
 
 Now the quartz module will allow users to define a polling strategy that can be used by poll, and deprecate the quartz inbound endpoint.
 
@@ -298,4 +298,18 @@ public class MyPollingStrategyDefinition implements PollSchedulerBuilder
     }
 
 }
+```
+
+## State full Poll
+
+Nowadays we can make a poll state full by setting the processing strategy in the flow.
+
+```xml
+ <flow name="pollfoo" processingStrategy="synchronous">
+        <poll frequency="1000">
+            <outbound-endpoint ref="foo"/>
+        </poll>
+        <component class="org.mule.test.integration.PollingTestCase$FooComponent"/>
+    </flow>
+
 ```
