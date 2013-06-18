@@ -267,7 +267,7 @@ Now the quartz module will allow users to define a polling strategy that can be 
 </flow>
 ```
 
-h3. Defining your own polling strategy
+### Defining your own polling strategy
 
 Users can create a bean that defines the polling strategy:
 
