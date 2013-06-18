@@ -28,7 +28,7 @@ We could have a poll manager. This will handle all types of polling (in the futu
 /**
  * Handles the polls in the application.
  */
-public interface PollingManager implements Startable, Stoppable, MuleContextAware
+public interface PollingManager
 {
 
     protected MuleContext muleContext;
