@@ -270,6 +270,9 @@ public class MyPollingService extends AbstractService implements PollingService 
 3. As an extension developer I want to change the polling strategy on runtime
 4. As an extension developer I want to enrich with notifications of the poll execution.
 
+Solution: I can hook an Interceptor to the PollManager that Wraps the implementation of the Scheduler and avoids starting the scheduler at start().
+
+
 ```java
 public class BoostrapExtension implements Initialisable, MuleContextAware
 {
@@ -329,6 +332,20 @@ public class BoostrapExtension implements Initialisable, MuleContextAware
 }
 ```
 
+### Pros
+
+1) Simplifies Stopping/Starting and executing Poll elements
+2) Opens the possibility of a centralized poller to optimize the polling scheduling resources
+3) The PollManager allows hooks based on usage and not redefinition (an example of this is the EndpointFactory)
+4) Separates the When of the How (Receivers are the ones that now how, Schedulers know when)
+5) Eliminates internally poll as an inbound endpoint.
+6) Allows poll to receive different scheduling strategies
+
+
+### Cons
+
+1) Multitenant Apps in mule must not have a source inside the polls
+2) Might break API backward compatibility 
 
 ## XML definition for final users
 
@@ -346,6 +363,16 @@ The new implementation of poll allows users to inject the polling strategy.
 </flow>
 ```
 
+### Now the message source is optional so the following is acceptable
+
+```xml
+
+<flow name="test">
+   <poll frequency="1000"/>
+   <mp>
+</flow>
+```
+
 
 ### Injecting polling strategy by using the quartz module:
 
@@ -353,10 +380,23 @@ Now the quartz module will allow users to define a polling strategy that can be 
 
 ```xml
 
-<quartz:polling-strategy name="myPollingStrategy" cronExpression="" />
+<flow name="test">
+   <poll>
+     <quartz:polling-strategy cronExpression="" />
+       <!-- message source here -->
+   </poll>
+
+</flow>
+```
+
+### Using new improved mule polling strategy:
+
+
+```xml
 
 <flow name="test">
-   <poll polling-strategy-ref="myPollingStrategy">
+   <poll>
+     <polling-strategy frequency="" />
        <!-- message source here -->
    </poll>
 
@@ -374,7 +414,8 @@ Users can create a bean that defines the polling strategy:
 </spring:bean>
 
 <flow name="test">
-   <poll polling-strategy-ref="customPollingStrategy">
+   <poll >
+       <custom-polling-strategy ref="customPollingStrategy"/>
        <!-- message source here -->
    </poll>
 
@@ -398,14 +439,21 @@ public class MyPollingStrategyDefinition implements PollSchedulerBuilder
 
 ## State full Poll
 
-Nowadays we can make a poll state full by setting the processing strategy in the flow.
+For stateful poll Mule will provide some DefaultSchedulers implementation based on the State strategy. For example:
 
-```xml
- <flow name="pollfoo" processingStrategy="synchronous">
-        <poll frequency="1000">
-            <outbound-endpoint ref="foo"/>
-        </poll>
-        <component class="org.mule.test.integration.PollingTestCase$FooComponent"/>
-    </flow>
+1) QueueScheduler: Queues the tasks in case there are some running
+2) DissmissScheduler: Dismisses the next tasks in case there is some running
+3) FailScheduler: Throws an exception in case there are task running an we want to schedule a new one.
 
-```
+This implementations will use a SchedulingStrategy that will notify the next time the schedule needs to be run.
+
+### Pros
+
+1) The scheduler is configurable to the poll, so we eliminate things like quartz inbound endpoint.
+2) Adds flexibility to the user to define his own scheduling strategy
+3) Does not affect backward compatibility
+
+### Cons
+
+1) Poll will continue having frequency attribute (but deprecated) which might be confusing.
+2) Optional Message source might be confusing for the user 
