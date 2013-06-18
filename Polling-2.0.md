@@ -1,4 +1,8 @@
-# Stories
+# Motivation
+
+The main motivation of this feature is to generate a Management service of polls and make of poll the unique way to do polling in mule.
+
+# Uses cases
 
  
 1. As a user, I want to execute a given flow :(every hour regardless of the day/week, on Monday, Weds, Friday at 12 AM, Every 5 minutes)
@@ -11,12 +15,12 @@
 8. As an extension developer I want to enrich with notifications of the poll execution.
 
 
-# Proposals
+# Design
 
 
 ## Mule API to support extension developer's features.
 
-Nowadays we don't have a mule java API in order to manage the polls, this implies that are features that we cannot perform or are hard to develop.
+Nowadays we don't have a mule API in order to manage the polls, this implies that are features that we cannot perform or are hard to develop.
 
 ### Polling Manager and Scheduler
 
@@ -26,64 +30,127 @@ We could have a poll manager. This will handle all types of polling (in the futu
 
 ```java
 /**
- * Handles the polls in the application.
+ * <p>
+ * The PollManager is capable of manage all the {@link org.mule.transport.polling.schedulers.PollScheduler} of
+ * the mule application.
+ * </p>
+ * <p>
+ * It is registered in the {@link org.mule.api.MuleContext} so it can be accessed by just doing
+ * {@link org.mule.api.MuleContext#getPollManager()}
+ * </p>
+ * <p>
+ * The PollManager allows users to hook interceptors so they can modify/wrap the {@link PollScheduler} that is going to
+ * be registered or just execute custom code at the registration/unRegistration of a new Scheduler. The PollManager is not
+ * thought to be an extension point by itself, Mule will provide the PollManager implementation.
+ * If, for some reason,  users change the PollManager implementation it is consider to be done under their own risk.
+ * Use the interceptors to hook into the PollManager behaviour.
+ * </p>
+ * <p>
+ * The PollManager synchronizes the access to the {@link PollScheduler} that are registered in it.
+ * </p>
  */
-public interface PollingManager
+public interface PollManager
 {
 
-    protected MuleContext muleContext;
+    /**
+     * <p>
+     * Adds a new {@link PollScheduler} to the poll manager.
+     * </p>
+     * <p>
+     * As part of the registration process the {@link PollScheduler} is started.
+     * </p>
+     * <p>
+     * If there is a scheduler registered with the same {@link org.mule.transport.polling.schedulers.PollSchedulerID}
+     * then the registered one is unregistered and is replaced by the new one.
+     * </p>
+     *
+     * @param scheduler The {@link PollScheduler} that needs to be registered from now on.
+     * @throws StartException            In case the {@link PollScheduler} could not be started as part of
+     *                                   the registration process. The registration process is not completed, so the new
+     *                                   {@link PollScheduler} will not be registered
+     * @throws PollSchedulerRegistration If a Scheduler is already registered and it could not be stopped.
+     *                                   The registration process is not completed, so the new {@link PollScheduler}
+     *                                   will not be registered
+     */
+    void register(PollScheduler scheduler) throws StartException, PollSchedulerRegistration;
+
 
     /**
      * <p>
-     *     Adds a new polling scheduler.
-     *     Starts the scheduler, if there is another scheduler registered, it replaces it
+     * Removes from the PollManager a set of {@link PollScheduler} that matches with a {@link Predicate}
      * </p>
+     * <p>
+     * The unRegister process of a {@link PollScheduler} stops the scheduler before removing it from the PollManager
+     * </p>
+     *
+     * @param schedulerCriteria The {@link Predicate} criteria that will match with a {@link PollScheduler}
+     * @return A Collection if the {@link PollScheduler} that could not be removed from the PollManager.
+     *         Empty List if successful
      */
-    public void register(PollScheduler scheduler);
+    Collection<PollScheduler> unRegister(Predicate<PollSchedulerID> schedulerCriteria);
+
 
     /**
      * <p>
-     *     Removes the schedulers that matches comparator equals
+     * Adds a new interceptor to the PollManager interceptor list. The interceptors are call before the registration
+     * process and unregistration process. If a {@link PollScheduler} is registered before an interceptor is added.
+     * Then the interceptor will not have any effect on the registered {@link PollScheduler}
      * </p>
+     * <p>
+     * The order of the interceptors is equals to the adding order
+     * </p>
+     *
+     * @param interceptor The {@link RegisteringInterceptor} that needs to be added.
      */
-    public void unRegister(Predicate<PollSchedulerId> comparator);
+    void add(RegisteringInterceptor interceptor);
 
 
-   /**
-    *
-    *
-    **/
-    public void add(RegisteringInterceptor interceptor);
-    
-
-   /**
-    *
-    *
-    **/
-    public void remove(RegisteringInterceptor interceptor);
+    /**
+     * <p>
+     * Removes interceptors that matches with the {@link Predicate} criteria
+     * </p>
+     *
+     * @param interceptorCriteria <p>
+     *                            The {@link Predicate} matcher to remove an interceptor
+     *                            </p>
+     */
+    void remove(Predicate<? extends RegisteringInterceptor> interceptorCriteria);
 }
+
 
 ```
 
 The Scheduler knows when to execute the receiver and for whom.
 
 ```java
+/**
+ * <p>
+ * A PollScheduler is in charge of schedule a task for a poll element.
+ * </p>
+ * <p>
+ * The {@link org.mule.api.lifecycle.Startable#start()} method must start the scheduler which implies executing tasks
+ * based on a {@link SchedulingStrategy}
+ * </p>
+ * <p>
+ * The {@link org.mule.api.lifecycle.Stoppable#stop()} method ends up finishing all the scheduled tasks
+ * </p>
+ */
 public interface PollScheduler extends Stoppable, Startable
 {
-    /**
-     * <p>
-     *     Scheduler identifier
-     * </p>
+
+  /**
+     * @return The Scheduler identifier
      */
-    PollSchedulerId getId();
+    PollSchedulerID getID();
 
     /**
      * <p>
-     *     Runs a scheduler on demand
+     * Executes a Scheduler Task. The timing of when it is executed depends on the PollScheduler implementation.
      * </p>
+     *
+     * @throws MuleException In case the execution fails
      */
-    void run() throws MuleException;
-
+    void execute() throws MuleException;
 }
 ```
 
