@@ -158,21 +158,42 @@ public interface PollScheduler extends Stoppable, Startable
 The PollSchedulerId defines the Whom of the scheduler (the flow and endpoint address defines unicity) 
 
 ```java
-public class PollSchedulerId
+/**
+ * <p>
+ * Identifier for a {@link PollScheduler}. A PollScheduler schedules task for a poll element this identifier represents
+ * the location of that poll element.
+ * </p>
+ * <p>
+ * A Single {@link org.mule.construct.Flow} might have multiple Poll {@link org.mule.api.endpoint.InboundEndpoint}, so this
+ * ID is composed by both elements.
+ * </p>
+ */
+public class PollSchedulerID
 {
 
-    protected String flowConstructName;
+    /**
+     * <p>
+     * The flow name where the poll element is located
+     * </p>
+     */
+    protected String flowName;
+
+    /**
+     * <p>
+     * The {@link org.mule.api.endpoint.InboundEndpoint} address of the PollElement
+     * </p>
+     */
     protected EndpointURI endpointURI;
 
-    public PollSchedulerId(String flowConstructName, EndpointURI endpointURI)
+    public PollSchedulerID(String flowName, EndpointURI endpointURI)
     {
-        this.flowConstructName = flowConstructName;
+        this.flowName = flowName;
         this.endpointURI = endpointURI;
     }
 
-    public String getFlowConstructName()
+    public String getFlowName()
     {
-        return flowConstructName;
+        return flowName;
     }
 
     public EndpointURI getEndpointURI()
