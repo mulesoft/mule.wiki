@@ -457,3 +457,27 @@ This implementations will use a SchedulingStrategy that will notify the next tim
 
 1. Poll will continue having frequency attribute (but deprecated) which might be confusing.
 2. Optional Message source might be confusing for the user 
+
+
+## Migration impact
+
+From the API perspective: We will probably deprecate some clases for poll and we are not going to support them anymore, I consider that is a minor risk if we provide better interfaces and remove legacy code (like the usage of Spi)
+
+From the XML perspective: There is no migration guide, we support backward compatibility.
+
+
+## Risk
+
+This is a risky feature. A lot of refactoring regarding poll management/polling receivers. We need to consider this a refactoring feature that will add some new functionalities.
+
+## Documentation impact
+
+We need to document best practices on how to define a strategy, new poll features, new quartz feature. And deprecation of existing elements.
+
+## Other products impact.
+
+1. We need to define the UI for Studio. (just to provide a better UI for poll and improve usability)
+2. CH needs to change the current poll functionality for Multitenancy (low effort)
+3. Munit will allow to run polls and stop them without hacking spring (decrease maintenance effort)
+
+ 
