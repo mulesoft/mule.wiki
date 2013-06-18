@@ -28,14 +28,15 @@ We could have a poll manager. This will handle all types of polling (in the futu
 /**
  * Handles the polls in the application.
  */
-public final class PollingManager implements Startable, Stoppable, MuleContextAware
+public interface PollingManager implements Startable, Stoppable, MuleContextAware
 {
 
     protected MuleContext muleContext;
 
     /**
      * <p>
-     *     Adds a new polling scheduler
+     *     Adds a new polling scheduler.
+     *     Starts the scheduler, if there is another scheduler registered, it replaces it
      * </p>
      */
     public void register(PollScheduler scheduler);
@@ -47,41 +48,19 @@ public final class PollingManager implements Startable, Stoppable, MuleContextAw
      */
     public void unRegister(Predicate<PollSchedulerId> comparator);
 
-    /**
-     * <p>
-     *     Retrieves a set of schedulers based on the comparator matcher
-     * </p>
-     */
-    public  Collection<PollScheduler> lookupSchedulers(Predicate<PollSchedulerId> comparator);
 
-    @Override
-    public void start() throws MuleException
-    {
-        muleContext.fireNotification(new PollingManagerNotification(START_BEGIN, this));
+   /**
+    *
+    *
+    **/
+    public void add(RegisteringInterceptor interceptor);
+    
 
-        // Starts the schedulers
-        doStart();
-        
-        muleContext.fireNotification(new PollingManagerNotification(START_END, this));
-    }
-
-
-    @Override
-    public void stop() throws MuleException
-    {
-        muleContext.fireNotification(new PollingManagerNotification(STOP_BEGIN, this));
-
-        // Stops the schedulers
-        doStop();
-
-        muleContext.fireNotification(new PollingManagerNotification(STOP_END, this));
-    }
-
-
-    public void setMuleContext(MuleContext context)
-    {
-       this.muleContext = context; 
-    }
+   /**
+    *
+    *
+    **/
+    public void remove(RegisteringInterceptor interceptor);
 }
 
 ```
@@ -104,13 +83,6 @@ public interface PollScheduler extends Stoppable, Startable
      * </p>
      */
     void run() throws MuleException;
-
-    /**
-     * <p>
-     *     Runs a scheduler on demand with a mule event
-     * </p>
-     */
-    void run(MuleEvent event) throws MuleException;
 
 }
 ```
