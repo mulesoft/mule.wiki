@@ -143,16 +143,16 @@ public class PollSchedulerId
 }
 ```
 
-h4. Usage
+#### Usage
 
-h5. Starting/running/stopping polls.
+##### Starting/running/stopping polls.
 
 Covered scenarios:
 
-1) I do not have to wait for the next poll to execute (which may be a day away) to test what will happen
-2) As an extension developer, I want better APIs to start, stop and execute polls.
-3) As an extension developer I want to change the polling strategy on runtime
-4) As an extension user I want to start/stop/run my polls
+1. I do not have to wait for the next poll to execute (which may be a day away) to test what will happen
+2. As an extension developer, I want better APIs to start, stop and execute polls.
+3. As an extension developer I want to change the polling strategy on runtime
+4. As an extension user I want to start/stop/run my polls
 
 ```java
 
