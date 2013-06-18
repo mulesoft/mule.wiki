@@ -334,18 +334,18 @@ public class BoostrapExtension implements Initialisable, MuleContextAware
 
 ### Pros
 
-1) Simplifies Stopping/Starting and executing Poll elements
-2) Opens the possibility of a centralized poller to optimize the polling scheduling resources
-3) The PollManager allows hooks based on usage and not redefinition (an example of this is the EndpointFactory)
-4) Separates the When of the How (Receivers are the ones that now how, Schedulers know when)
-5) Eliminates internally poll as an inbound endpoint.
-6) Allows poll to receive different scheduling strategies
+1. Simplifies Stopping/Starting and executing Poll elements
+2. Opens the possibility of a centralized poller to optimize the polling scheduling resources
+3. The PollManager allows hooks based on usage and not redefinition (an example of this is the EndpointFactory)
+4. Separates the When of the How (Receivers are the ones that now how, Schedulers know when)
+5. Eliminates internally poll as an inbound endpoint.
+6. Allows poll to receive different scheduling strategies
 
 
 ### Cons
 
-1) Multitenant Apps in mule must not have a source inside the polls
-2) Might break API backward compatibility 
+1. Multitenant Apps in mule must not have a source inside the polls
+2. Might break API backward compatibility 
 
 ## XML definition for final users
 
@@ -441,19 +441,19 @@ public class MyPollingStrategyDefinition implements PollSchedulerBuilder
 
 For stateful poll Mule will provide some DefaultSchedulers implementation based on the State strategy. For example:
 
-1) QueueScheduler: Queues the tasks in case there are some running
-2) DissmissScheduler: Dismisses the next tasks in case there is some running
-3) FailScheduler: Throws an exception in case there are task running an we want to schedule a new one.
+1. QueueScheduler: Queues the tasks in case there are some running
+2. DissmissScheduler: Dismisses the next tasks in case there is some running
+3. FailScheduler: Throws an exception in case there are task running an we want to schedule a new one.
 
 This implementations will use a SchedulingStrategy that will notify the next time the schedule needs to be run.
 
 ### Pros
 
-1) The scheduler is configurable to the poll, so we eliminate things like quartz inbound endpoint.
-2) Adds flexibility to the user to define his own scheduling strategy
-3) Does not affect backward compatibility
+1. The scheduler is configurable to the poll, so we eliminate things like quartz inbound endpoint.
+2. Adds flexibility to the user to define his own scheduling strategy
+3. Does not affect backward compatibility
 
 ### Cons
 
-1) Poll will continue having frequency attribute (but deprecated) which might be confusing.
-2) Optional Message source might be confusing for the user 
+1. Poll will continue having frequency attribute (but deprecated) which might be confusing.
+2. Optional Message source might be confusing for the user 
