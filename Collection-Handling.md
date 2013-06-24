@@ -33,12 +33,13 @@ Collection Operations:
 # Configuration
 
 ## Collection collect
+```xml
 <cs:collect>
    <enricher>
       <google-contacts:exists />
    </enricher>
 </cs:collect>
-
+```
 Input:
 * MuleMessageCollection
 * Collection payload (collection, array, iterable, iterator, etc)
@@ -46,6 +47,7 @@ Output:
 * Lazy collection (iterating items will fire collect inner MPs execution).
 
 ## Collection splitting
+```xml
 
 <cs:split-collection>
    <cs:split-condition when="flowVars['exists']" batchSize="100">
@@ -55,7 +57,7 @@ Output:
       <google-contacts:bulk-insert/>   
    </cs:default-condition>
 </cs:split-collection>
-
+```
 Input:
 * MuleMessageCollection
 * Collection payload (collection, array, iterable, iterator, etc)
