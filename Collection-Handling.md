@@ -33,6 +33,9 @@ Collection Operations:
 # Configuration
 
 ## Collection collect
+
+This component will allow to do something for every item inside the payload collection. i.e.: for each salesforce account I need to verify if it exists or not in google as a contact.
+
 ```xml
 <cs:collect>
    <enricher>
@@ -47,6 +50,8 @@ Output:
 * Lazy collection (iterating items will fire collect inner MPs execution).
 
 ## Collection splitting
+
+This component will allow to split a collection into different collections and do different processing for each of them. i.e.: I want to split salesforce account in those which already exists as google contacts and those which don't. Then for those which already exists I want to group them together in groups of 100 and do a  bulk contact update and for those which don't exists I want to group them together in groups of 100 and do a bulk contact insert
 ```xml
 
 <cs:split-collection>
