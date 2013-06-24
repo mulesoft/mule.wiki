@@ -1,6 +1,6 @@
 Jira: http://www.mulesoft.org/jira/browse/MULE-6872
 
-Forum discussion: http://forum.mulesoft.org/mulesoft/topics/_3_5_m1_mule_polling_improvements?rfm=1
+Forum discussion: http://forum.mulesoft.org/mulesoft/topics/_3_5_m1_mule_polling_improvements
 
 # Motivation
 
