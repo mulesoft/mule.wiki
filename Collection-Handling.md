@@ -4,32 +4,32 @@ Forum discussion:
 
 # Motivation / Context
 
-Collection handling in mule has always been a problem in terms of usability and behaviour. We the introduction of foreach we simplify a lot of use cases but still there are several other use cases that weren't resolved.
+Collection handling in mule has always been a problem in terms of usability and behaviour. With the introduction of foreach we simplified a lot of use cases but still there are several other use cases that weren't resolved.
  
-We now face the need of handling messages in mule that contain a collection of items. In some cases they can be process independently but in other cases they must be treated as whole for instance to create a summary of the result of processing each record or to execute operations on the whole initial collection or a subset of the initial collection. Examples of this operations are splitting items in different collection or deduplicating items.
+We now face the need of handling messages in mule that contain a collection of items. In some cases they can be processed independently but in other cases they must be treated as whole for instance to create a summary of the result of processing each record or to execute operations on the whole initial collection or a subset of the initial collection. Sometimes we need to treat collections as a whole and by item in the same flow. Examples of this operations are splitting items in different collections or removing duplicate items.
 
-We also need to simplify error handling for these kind of data integration use cases. Something desirable is that while processing items, in case there was an error, I can continue processing using the remaining items instead of stopping everything.
+We also need to simplify error handling for these kind of data integration use cases. Something desirable is that while processing items, in case there is an error, we can continue processing the remaining items instead of stopping everything.
 
-One other aspect that we need to solve is how to handle collection with thousands of elements which potentially won't fit into memory. So we need to add the capability to stream collection items during message processing.
+One other aspect that we need to solve is how to handle collection with thousands (or millions) of elements which potentially won't fit into memory. So we need to add the capability to stream collection items during message processing.
 
 
 # Uses cases
 
-As a SaaS developer I need to be able to retrieve a list, probably really big (collection streaming), of items from a SaaS provider, enrich each item and base on the enrichment split items in two different collection (collection splitting). After that, every X items I need to execute a bulk operation (items aggregation). At the end I need a summary of which record were correctly processed and which of them failed (per item error handling).
+As a SaaS developer I need to be able to retrieve a list, probably really big (collection streaming), of items from a provider, enrich each item and based on the enrichment split items in two different collections (collection splitting). After that, every X items I need to execute a bulk operation (items aggregation). At the end I need a summary of which record were correctly processed and which of them failed (per item error handling).
 
 # Design
 
 In order to solve this problem we want to create a new set of scopes and each of them will execute a different operation over the collection.
 For all of this scopes:
-- Input is a payload with a collection or a MuleMessageCollection
+- Input is a payload with a collection or MuleMessageCollection or a streaming collection.
 - Output is a streaming collection. An streaming collection will be a regular iterable / iterator (TBD) from the user perspective. (collection streaming)
-- All the scopes will execute child message processors on demand for handling collection streaming. This means that next message processor after the scope will iterate over the collection items, and on demand, each item will be executed through the scope. This may required adding a new default MP at the end of the chain or making the streaming optional. (collection streaming)
-- After processing an item through one of these scopes we will have the result or an ignore flag or an error flag. Ignore flag will indicate that an item was filtered. The idea around this is to simplify summary creation at the end of the flow so we know exactly what happend with each of the items.
-- Each scope understand OOTB the state of an item (value, ignore, error) and well skip or process them accordingly. (per item error handling)
-- This functionality will go in a separate module which name it's still TBD. Initially will be called collection streaming
+- All the scopes will execute child message processors on demand for handling collection streaming. This means that next message processor after the scope will iterate over the collection items, and on demand, each item will be executed through the scope. (collection streaming)
+- After processing an item through one of these scopes we will have the result or an ignore flag or an error flag. Ignore flag will indicate that an item was filtered out. Error flag will indicate there was an error processing the item. The idea around this is to simplify summary creation at the end of the flow so we know exactly what happend with each of the items. 
+- Each scope understands OOTB the state of an item (value, ignore, error) and will skip or process them accordingly. (per item error handling). Current operations like for-each will be enhanced to understand correctly item's state.
+- This functionality will initially go in a separate module which name it's still TBD. Tentative name is collection streaming
 
-Collection Operations:
-* Collect: For each item do something
+Collection Operations (names may change):
+* Collect: For each item do something. Similar to for-each, but streams results.
 * Split: Split collection items in sub-collections
 
 # Configuration
@@ -65,6 +65,7 @@ This component will allow to split a collection into different collections and d
    </cs:default-condition>
 </cs:split-collection>
 ```
+
 Input:
 * MuleMessageCollection
 * Collection payload (collection, array, iterable, iterator, etc)
@@ -82,7 +83,7 @@ Requires changes in studio to support this new module. Mockups will be created a
 
 # MMC Impact
 
-No impact
+Initially no impact. May require changes to add monitoring if we want to adapt this approach for batch processing
 
 # CH Impact
 
