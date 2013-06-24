@@ -24,11 +24,69 @@ For all of this scopes:
 - All the scopes will execute child message processors on demand for handling collection streaming. This means that next message processor after the scope will iterate over the collection items, and on demand, each item will be executed through the scope. This may required adding a new default MP at the end of the chain or making the streaming optional.
 - After processing an item through one of these scopes we will have the result or an ignore flag or an error flag. Ignore flag will indicate that an item was filtered. The idea around this is to simplify summary creation at the end of the flow so we know exactly what happend with each of the items.
 - Each scope understand OOTB the state of an item (value, ignore, error) and well skip or process them accordingly.
+- This functionality will go in a separate module which name it's still TBD. Initially will be called collection streaming
 
 Collection Operations:
 * Collect: For each item do something
 * Split: Split collection items in sub-collections
 
+# Configuration
 
+## Collection collect
+<cs:collect>
+   <enricher>
+      <google-contacts:exists />
+   </enricher>
+</cs:collect>
 
- 
+Input:
+* MuleMessageCollection
+* Collection payload (collection, array, iterable, iterator, etc)
+Output:
+* Lazy collection (iterating items will fire collect inner MPs execution).
+
+## Collection splitting
+
+<cs:split-collection>
+   <cs:split-condition when="flowVars['exists']" batchSize="100">
+      <google-contacts:bulk-update/>
+   </cs:split-condition>
+   <cs:default-condition batchSize="100">
+      <google-contacts:bulk-insert/>   
+   </cs:default-condition>
+</cs:split-collection>
+
+Input:
+* MuleMessageCollection
+* Collection payload (collection, array, iterable, iterator, etc)
+Output:
+* Lazy collection (iterating items will fire collect inner MPs execution).
+
+# Risks
+
+* Need to think clearly how to integrate this changes with Foreach and spliter aggregator to avoid breaking backward compatibility and making them work nice together
+* Unforeseen issues may appear while implementing streaming capabilities
+
+# Mule Studio Impact
+
+Requires changes in studio to support this new module. Mockups will be created an attached to spec.
+
+# MMC Impact
+
+No impact
+
+# CH Impact
+
+Initially no impact. May require changes to add monitoring if we want to adapt this approach for batch processing
+
+# Service Registry Impact
+
+No impact
+
+# Migration Impact
+
+No impact yet. Changes may be required after analysing foreach and splitter aggregator integration
+
+# Documentation Impact
+
+Requires a new documentation section for this module.
