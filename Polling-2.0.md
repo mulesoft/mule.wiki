@@ -1,3 +1,6 @@
+Jira: http://www.mulesoft.org/jira/browse/MULE-6872
+Forum discussion: http://forum.mulesoft.org/mulesoft/topics/_3_5_m1_mule_polling_improvements?rfm=1
+
 # Motivation
 
 The main motivation of this feature is to generate a Management service of polls and make of poll the unique way to do polling in mule.
