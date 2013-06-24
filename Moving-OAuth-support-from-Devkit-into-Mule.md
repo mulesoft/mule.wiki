@@ -1,4 +1,5 @@
 Jira: http://www.mulesoft.org/jira/browse/MULE-6843
+Public discussion: http://forum.mulesoft.org/mulesoft/topics/_3_5_m1_mule_moving_oauth_support_from_devkit_into_mule?utm_content=topic_link&utm_medium=email&utm_source=reply_notification
 
 # Motivation
 
