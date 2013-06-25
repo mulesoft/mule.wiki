@@ -24,8 +24,8 @@ For all of this scopes:
 - Input is a payload with a collection or MuleMessageCollection or a streaming collection.
 - Output is a streaming collection. An streaming collection will be a regular iterable / iterator (TBD) from the user perspective. (collection streaming)
 - All the scopes will execute child message processors on demand for handling collection streaming. This means that next message processor after the scope will iterate over the collection items, and on demand, each item will be executed through the scope. (collection streaming)
-- After processing an item through one of these scopes we will have the result or an ignore flag or an error flag. Ignore flag will indicate that an item was filtered out. Error flag will indicate there was an error processing the item. The idea around this is to simplify summary creation at the end of the flow so we know exactly what happend with each of the items. 
-- Each scope understands OOTB the state of an item (value, ignore, error) and will skip or process them accordingly. (per item error handling). Current operations like for-each will be enhanced to understand correctly item's state.
+- After processing an item through one of these scopes we will have the result or an ignore flag or a failed flag. Ignore flag will indicate that an item was filtered out. Failed flag will indicate there was an error processing the item. The idea around this is to simplify summary creation at the end of the flow so we know exactly what happend with each of the items. 
+- Each scope understands OOTB the state of an item (value, ignore, fail) and will skip or process them accordingly. (per item error handling). Current operations like for-each will be enhanced to understand correctly item's state.
 - This functionality will initially go in a separate module which name it's still TBD. Tentative name is collection streaming
 
 Collection Operations (names may change):
@@ -50,12 +50,13 @@ Input:
 * Collection payload (collection, array, iterable, iterator, etc)
 Output:
 * Lazy collection (iterating items will fire collect inner MPs execution).
+* Each collection item it's marks as successful, ignored (filtered) or failed
 
 ## Collection splitting
 
 This component will allow to split a collection into different collections and do different processing for each of them. i.e.: I want to split salesforce account in those which already exists as google contacts and those which don't. Then for those which already exists I want to group them together in groups of 100 and do a  bulk contact update and for those which don't exists I want to group them together in groups of 100 and do a bulk contact insert
-```xml
 
+```xml
 <cs:split-collection>
    <cs:split-condition when="flowVars['exists']" batchSize="100">
       <google-contacts:bulk-update/>
@@ -71,6 +72,24 @@ Input:
 * Collection payload (collection, array, iterable, iterator, etc)
 Output:
 * Lazy collection (iterating items will fire collect inner MPs execution).
+* Each collection item it's marks as successful, ignored (filtered) or failed
+
+Collection splitting will also allow to easily split the result of a collection operation execution. For that we are going to create specific condition elements inside collection splitter.
+
+```xml
+
+<cs:split-collection>
+   <cs:ignored-item-condition when="flowVars['exists']">
+      <custom-processor class="org.mule.example.CreateIngoredItemsSummary"/>
+   </cs:ignored-item-condition>
+   <cs:failed-item-condition when="flowVars['exists']">
+      <custom-processor class="org.mule.example.CreateFailedItemsSummary"/>
+   </cs:failed-item-condition>
+   <cs:successful-item-condition when="flowVars['exists']">
+      <custom-processor class="org.mule.example.CreateSuccessfulItemsSummary"/>
+   </cs:successful-item-condition>
+</cs:split-collection>
+```
 
 # Risks
 
