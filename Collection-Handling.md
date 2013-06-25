@@ -1,4 +1,4 @@
-Jira: http://www.mulesoft.org/jira/browse/MULE-6894, http://www.mulesoft.org/jira/browse/EE-3287
+Jira: http://www.mulesoft.org/jira/browse/MULE-6894, http://www.mulesoft.org/jira/browse/MULE-6896
 
 Forum discussion: 
 
