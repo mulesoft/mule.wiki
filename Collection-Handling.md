@@ -67,6 +67,8 @@ This component will allow to split a collection into different collections and d
 </cs:split-collection>
 ```
 
+**batchSize attribute:** Defines the maximum amount of elements to process through the child MPs of each condition. Default value is infinite.
+
 Input:
 * MuleMessageCollection
 * Collection payload (collection, array, iterable, iterator, etc)
