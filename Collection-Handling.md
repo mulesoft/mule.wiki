@@ -24,7 +24,7 @@ For all of this scopes:
 - Input is a payload with a collection or MuleMessageCollection or a streaming collection.
 - Output is a streaming collection. An streaming collection will be a regular iterable / iterator (TBD) from the user perspective. (collection streaming)
 - All the scopes will execute child message processors on demand for handling collection streaming. This means that next message processor after the scope will iterate over the collection items, and on demand, each item will be executed through the scope. (collection streaming)
-- After processing an item through one of these scopes we will have the result or an ignore flag or a failed flag. Ignore flag will indicate that an item was filtered out. Failed flag will indicate there was an error processing the item. The idea around this is to simplify summary creation at the end of the flow so we know exactly what happend with each of the items. 
+- After processing an item through one of these scopes we will have the result or an ignore flag or a failed flag. Ignore flag will indicate that an item was filtered out. Failed flag will indicate there was an error processing the item. The idea around this is to simplify summary creation at the end of the flow so we know exactly what happend with each of the items. We are going to provide a configuration option to disable this behaviour, stop execution and call exception strategy in case of an error.
 - Each scope understands OOTB the state of an item (value, ignore, fail) and will skip or process them accordingly. (per item error handling). Current operations like for-each will be enhanced to understand correctly item's state.
 - This functionality will initially go in a separate module which name it's still TBD. Tentative name is collection streaming
 
@@ -52,6 +52,21 @@ Output:
 * Lazy collection (iterating items will fire collect inner MPs execution).
 * Each collection item it's marks as successful, ignored (filtered) or failed
 
+Behaviour:
+* Child message processors will be executed for each item in the collection.
+* The result of executing those message processors for each item is the result value stored in the output collection.
+
+```xml
+<cs:collect onFailureContinue="false">
+   <enricher>
+      <google-contacts:exists />
+   </enricher>
+</cs:collect>
+```
+
+**onFailureContinue attribute:** if true (default value) then processing will continue regardless there is an error for a particular item. If false then during an error execution stops and exception strategy is called. 
+
+
 ## Collection splitting
 
 This component will allow to split a collection into different collections and do different processing for each of them. i.e.: I want to split salesforce account in those which already exists as google contacts and those which don't. Then for those which already exists I want to group them together in groups of 100 and do a  bulk contact update and for those which don't exists I want to group them together in groups of 100 and do a bulk contact insert
@@ -75,6 +90,13 @@ Input:
 Output:
 * Lazy collection (iterating items will fire collect inner MPs execution).
 * Each collection item it's marks as successful, ignored (filtered) or failed
+
+Behaviour:
+* For each item in the input collection the expression of the split-condition will be evaluated. Once there's a condition matching then that item is stored in the sub-collection of that split-condition and no other condition will be evaluated.
+* Once an item is stored in one of the sub-collection, if that collection has batchSize items, then that sub-collection is executed through the child message processors of the split-condition element.
+* The result of executing those message processors for each item is the result value stored in the output collection.
+* The result of the complete execution of the split-collection element has exactly the same amount of items as the input collection.
+
 
 Collection splitting will allow to split the result of a collection operation base on the execution. For that we are going to create specific condition elements inside collection splitter for success, ignored and failed items.
 
