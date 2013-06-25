@@ -79,13 +79,13 @@ Collection splitting will also allow to easily split the result of a collection 
 ```xml
 
 <cs:split-collection>
-   <cs:ignored-item-condition when="flowVars['exists']">
+   <cs:ignored-item-condition>
       <custom-processor class="org.mule.example.CreateIngoredItemsSummary"/>
    </cs:ignored-item-condition>
-   <cs:failed-item-condition when="flowVars['exists']">
+   <cs:failed-item-condition>
       <custom-processor class="org.mule.example.CreateFailedItemsSummary"/>
    </cs:failed-item-condition>
-   <cs:successful-item-condition when="flowVars['exists']">
+   <cs:successful-item-condition>
       <custom-processor class="org.mule.example.CreateSuccessfulItemsSummary"/>
    </cs:successful-item-condition>
 </cs:split-collection>
