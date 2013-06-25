@@ -76,10 +76,9 @@ Output:
 * Lazy collection (iterating items will fire collect inner MPs execution).
 * Each collection item it's marks as successful, ignored (filtered) or failed
 
-Collection splitting will also allow to easily split the result of a collection operation execution. For that we are going to create specific condition elements inside collection splitter.
+Collection splitting will allow to split the result of a collection operation base on the execution. For that we are going to create specific condition elements inside collection splitter for success, ignored and failed items.
 
 ```xml
-
 <cs:split-collection>
    <cs:ignored-item-condition>
       <custom-processor class="org.mule.example.CreateIngoredItemsSummary"/>
