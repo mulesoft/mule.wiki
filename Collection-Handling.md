@@ -40,7 +40,7 @@ This component will allow to do something for every item inside the payload coll
 
 ```xml
 <cs:collect>
-   <enricher>
+   <enricher target="flowVars['exists']">
       <google-contacts:exists />
    </enricher>
 </cs:collect>
@@ -58,7 +58,7 @@ Behaviour:
 
 ```xml
 <cs:collect onFailureContinue="false">
-   <enricher>
+   <enricher target="flowVars['exists']">
       <google-contacts:exists />
    </enricher>
 </cs:collect>
