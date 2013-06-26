@@ -26,7 +26,7 @@ For all of this scopes:
 - All the scopes will execute child message processors on demand for handling collection streaming. This means that next message processor after the scope will iterate over the collection items, and on demand, each item will be executed through the scope. (collection streaming)
 - After processing an item through one of these scopes we will have the result or an ignore flag or a failed flag. Ignore flag will indicate that an item was filtered out. Failed flag will indicate there was an error processing the item. The idea around this is to simplify summary creation at the end of the flow so we know exactly what happend with each of the items. We are going to provide a configuration option to disable this behaviour, stop execution and call exception strategy in case of an error.
 - Each scope understands OOTB the state of an item (value, ignore, fail) and will skip or process them accordingly. (per item error handling). Current operations like for-each will be enhanced to understand correctly item's state.
-- This functionality will initially go in a separate module which name it's still TBD. Tentative name is collection streaming
+- This functionality will initially go in a separate module which name it's still TBD. Tentative name is collection handling
 
 Collection Operations (names may change):
 * Collect: For each item do something. Similar to for-each, but streams results.
