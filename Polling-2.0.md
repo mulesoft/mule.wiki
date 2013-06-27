@@ -4,7 +4,7 @@ Forum discussion: http://forum.mulesoft.org/mulesoft/topics/_3_5_m1_mule_polling
 
 # Motivation
 
-The main motivation of this feature is to generate a Management service of polls and make of poll the unique way to do polling in mule.
+The main motivation of this feature is to generate a Management service of polls and create an unique way to do polling in mule.
 
 # Uses cases
 
@@ -27,7 +27,7 @@ This spec is divided in two parts:
 
 ## Mule API to support extension developer's features.
 
-Nowadays we don't have a mule API in order to manage the polls, this implies that are features that we cannot perform or are hard to develop.
+Nowadays we don't have a mule API in order to manage the schedulers, this implies that are features that we cannot perform or are hard to develop.
 
 
 ### New Scheduler interface
