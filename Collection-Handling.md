@@ -21,7 +21,7 @@ As a SaaS developer I need to be able to retrieve a list, probably really big (c
 
 In order to solve this problem we want to create a new set of scopes and each of them will execute a different operation over the collection.
 For all of this scopes:
-- Input is a payload with a collection or MuleMessageCollection or a streaming collection.
+- Input is a payload with a collection or a streaming collection.
 - Output is a streaming collection. An streaming collection will be a regular iterable / iterator (TBD) from the user perspective. (collection streaming)
 - All the scopes will execute child message processors on demand for handling collection streaming. This means that next message processor after the scope will iterate over the collection items, and on demand, each item will be executed through the scope. (collection streaming)
 - After processing an item through one of these scopes we will have the result or an ignore flag or a failed flag. Ignore flag will indicate that an item was filtered out. Failed flag will indicate there was an error processing the item. The idea around this is to simplify summary creation at the end of the flow so we know exactly what happend with each of the items. We are going to provide a configuration option to disable this behaviour, stop execution and call exception strategy in case of an error.
@@ -40,13 +40,10 @@ This component will allow to do something for every item inside the payload coll
 
 ```xml
 <cs:collect>
-   <enricher target="flowVars['exists']">
-      <google-contacts:exists />
-   </enricher>
+   <google-contacts:insert/>
 </cs:collect>
 ```
 Input:
-* MuleMessageCollection
 * Collection payload (collection, array, iterable, iterator, etc)
 Output:
 * Lazy collection (iterating items will fire collect inner MPs execution).
@@ -58,14 +55,30 @@ Behaviour:
 
 ```xml
 <cs:collect onFailureContinue="false">
-   <enricher target="flowVars['exists']">
-      <google-contacts:exists />
-   </enricher>
+   <google:contacts-insert/>
 </cs:collect>
 ```
 
 **onFailureContinue attribute:** if true (default value) then processing will continue regardless there is an error for a particular item. If false then during an error execution stops and exception strategy is called. 
 
+**Data associated with each collection item**
+
+We need a mechanism to hold data related to each payload item. This is required in order to store result of operations executed per item basis and then be able to use that data in other mule components. This is the case were we want to split a collection of items base on the existence or not of this item in an external system.
+
+```xml
+<cs:collect>
+   <enricher target="collectionItemData['exists']">
+       <google:contacts-insert/>
+   </enricher>
+</cs:collect>
+```
+
+CollectionItemData is a variable context created by collection handling module that allow to maintain state for each item inside a collection. Every time the item is in context as the payload users will be able to access that data.
+
+**Why not to use MuleMessageCollection and store each item state in flow vars: ** Using MuleMessageCollection has several disadvantages.
+* After a collection operation it would not be clear what is the content of the payload. It has been proved by the use of the foreach that having a payload with a collection of items as output it's much simple to understand by the suer.
+* Message aggregation: If the result payload must be a MuleMessageCollection then it's not clear what would happen with the flowVars defined inside the scope. Should all of them be maintained?. What happens when you define the same var for two different items?. What happens with the root message flow vars? Should them be present in the MuleMessage inside the collection operation?.
+* MuleMessage access inside MuleMessageCollection: It's not possible for some components (i.e: MEL) to access message parts (flowVars, inbound and outbound properties, etc) of a MuleMessage inside a MuleMessageCollection
 
 ## Collection splitting
 
@@ -73,7 +86,7 @@ This component will allow to split a collection into different collections and d
 
 ```xml
 <cs:split-collection>
-   <cs:split-condition when="flowVars['exists']" batchSize="100">
+   <cs:split-condition when="collectionItemData['exists']"" batchSize="100">
       <google-contacts:bulk-update/>
    </cs:split-condition>
    <cs:default-condition batchSize="100">
@@ -85,7 +98,6 @@ This component will allow to split a collection into different collections and d
 **batchSize attribute:** Defines the maximum amount of elements to process through the child MPs of each condition. Default value is infinite.
 
 Input:
-* MuleMessageCollection
 * Collection payload (collection, array, iterable, iterator, etc)
 Output:
 * Lazy collection (iterating items will fire collect inner MPs execution).
