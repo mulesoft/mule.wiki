@@ -131,7 +131,10 @@ Collection splitting will allow to split the result of a collection operation ba
 This component will get a collection of items and will generate a summary object containing the result of each record.
 
 ```xml
-<cs:reduce recordSummaryId="#['Salesforce to magento sync for client ' + flowVars['clientId'] + ' executed ' + flowVars['executionDate']]" recordId="recordVars['id']" recordStatus['status'] recordStatusDescription="['statusDescription']"/>
+<cs:reduce recordSummaryId="#['Salesforce to magento sync for client ' + flowVars['clientId'] + ' executed ' + flowVars['executionDate']]" 
+ recordId="recordVars['id']" 
+ recordStatus['status'] 
+ recordStatusDescription="['statusDescription']"/>
 ```
 
 **recordId** expression for identifying the record. Default value is _recordVars['id']_. This expression must return a not null value.
