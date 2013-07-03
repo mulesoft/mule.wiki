@@ -135,13 +135,16 @@ This component will get a collection of items and will generate a summary object
 ```xml
 <cs:summarise recordSummaryId="#['Salesforce to magento sync for client ' + flowVars['clientId'] + ' executed ' + flowVars['executionDate']]" 
  recordId="recordVars['id']" 
- recordStatus['status'] 
- recordStatusDescription="['statusDescription']"/>
+ recordStatus="recordVars['status']" 
+ recordStatusDescription="recordVars['statusDescription']"/>
 ```
 
 **recordId** expression for identifying the record. Default value is _recordVars['id']_. This expression must return a not null value.
+
 **recordStatus** expression for getting the status of the record. Default value is _recordVars['status']_. This expression must return a not null value.
+
 **recordStatusDescription** expression for getting a description for the status of the record. Default value is _recordVars['statusDescription']_. This expression can return a null value.
+
 **recordSummaryId** expression for identifying the record set. Default value is _flowVars['recordSetId']_. This expression must return a not null value.
 
 Input:
