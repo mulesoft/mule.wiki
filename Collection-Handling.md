@@ -197,6 +197,9 @@ Behaviour:
 ```java
 <!-- for each record the user already created a recordVar id, status and statusDescription so there's no need to configure them explicitly -->
 <cs:reduce recordSummaryId="#['Salesforce to magento sync for client ' + flowVars['clientId'] + ' executed ' + flowVars['executionDate']]"/>
+<foreach>
+   <logger message="Record with id #[payload.id] has status #[payload.status] and status description is #[payload.statusDescription]"/>
+</foreach>
 <!-- payload here contains a ResultSetSummary -->
 ```
 
@@ -206,6 +209,7 @@ Behaviour:
 <!-- for each record the user already created a recordVar id, status and statusDescription so there's no need to configure them explicitly -->
 <cs:reduce recordSummaryId="#['Salesforce to magento sync for client ' + flowVars['clientId'] + ' executed ' + flowVars['executionDate']]"/>
 <!-- payload here contains a ResultSetSummary which contains the count of failed records, ignored records and successful records -->
+<logger message="Number of records successful processed #[payload.numberOfSuccessfulRecords"], number of failed records #[payload.numberOfFailedRecords]"/>
 ```
 # Risks
 
