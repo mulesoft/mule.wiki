@@ -75,7 +75,7 @@ We need a mechanism to hold data related to each payload item. This is required 
 
 CollectionItemData is a variable context created by collection handling module that allow to maintain state for each item inside a collection. Every time the item is in context as the payload users will be able to access that data.
 
-**Why not to use MuleMessageCollection and store each item state in flow vars: ** Using MuleMessageCollection has several disadvantages.
+**Why not to use MuleMessageCollection and store each item state in flow vars:** Using MuleMessageCollection has several disadvantages:
 * After a collection operation it would not be clear what is the content of the payload. It has been proved by the use of the foreach that having a payload with a collection of items as output it's much simple to understand by the suer.
 * Message aggregation: If the result payload must be a MuleMessageCollection then it's not clear what would happen with the flowVars defined inside the scope. Should all of them be maintained?. What happens when you define the same var for two different items?. What happens with the root message flow vars? Should them be present in the MuleMessage inside the collection operation?.
 * MuleMessage access inside MuleMessageCollection: It's not possible for some components (i.e: MEL) to access message parts (flowVars, inbound and outbound properties, etc) of a MuleMessage inside a MuleMessageCollection
