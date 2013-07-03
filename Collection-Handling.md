@@ -23,43 +23,45 @@ In order to solve this problem we want to create a new set of scopes and each of
 For all of this scopes:
 - Input is a payload with a collection or a streaming collection.
 - Output is a streaming collection. An streaming collection will be a regular iterable / iterator (TBD) from the user perspective. (collection streaming)
+- Output contains an Iterator of Record<T> were T is the actual input collection item. Class record will keep track of the actual item and the state (recordVars) related to that item.
 - All the scopes will execute child message processors on demand for handling collection streaming. This means that next message processor after the scope will iterate over the collection items, and on demand, each item will be executed through the scope. (collection streaming)
-- After processing an item through one of these scopes we will have the result or an ignore flag or a failed flag. Ignore flag will indicate that an item was filtered out. Failed flag will indicate there was an error processing the item. The idea around this is to simplify summary creation at the end of the flow so we know exactly what happend with each of the items. We are going to provide a configuration option to disable this behaviour, stop execution and call exception strategy in case of an error.
-- Each scope understands OOTB the state of an item (value, ignore, fail) and will skip or process them accordingly. (per item error handling). Current operations like for-each will be enhanced to understand correctly item's state.
+- After processing an item through one of these scopes we will have the result as payload. This elements will also add state to the record which can be an ignore flag or a failed flag. Ignore flag indicate that an item was filtered out. Failed flag will indicate there was an error processing the item. The idea around this is to simplify summary creation at the end of the flow so we know exactly what happend with each of the items. Default behaviour will remain as in any other mule scope but we are going to provide a configuration option to enable this behaviour.
+- Each scope understands OOTB the state of an item (value, ignore, fail) and will skip or process them accordingly (per item error handling).
 - This functionality will initially go in a separate module which name it's still TBD. Tentative name is collection handling
 
 Collection Operations (names may change):
-* Collect: For each item do something. Similar to for-each, but streams results.
+* Foraech: For each item do something. Similar to current foreach, but streams results.
 * Split: Split collection items in sub-collections
+* Summarise: Creates a summarisation of the result of each record processing
 
 # Configuration
 
-## Collection collect
+## Collection foreach
 
 This component will allow to do something for every item inside the payload collection. i.e.: for each salesforce account I need to verify if it exists or not in google as a contact.
 
 ```xml
-<cs:collect>
+<cs:foreach>
    <google-contacts:insert/>
-</cs:collect>
+</cs:foreach>
 ```
 Input:
 * Collection payload (collection, array, iterable, iterator, etc)
+* Collection Record<Payload> (collection, array, iterable, iterator, etc)
 Output:
-* Lazy collection (iterating items will fire collect inner MPs execution).
-* Each collection item it's marks as successful, ignored (filtered) or failed
+* Iterator of Record<Payload>.
 
 Behaviour:
 * Child message processors will be executed for each item in the collection.
 * The result of executing those message processors for each item is the result value stored in the output collection.
 
 ```xml
-<cs:collect onFailureContinue="false">
+<cs:foreach onFailureContinue="true">
    <google:contacts-insert/>
-</cs:collect>
+</cs:foreach>
 ```
 
-**onFailureContinue attribute:** if true (default value) then processing will continue regardless there is an error for a particular item. If false then during an error execution stops and exception strategy is called. 
+**onFailureContinue attribute:** if true then processing will continue regardless there is an error for a particular item. If false (default value) then during an error execution stops and exception strategy is called. 
 
 **Data associated with each collection item**
 
@@ -67,13 +69,13 @@ We need a mechanism to hold data related to each payload item. This is required 
 
 ```xml
 <cs:collect>
-   <enricher target="collectionItemData['exists']">
+   <enricher target="recordVars['exists']">
        <google:contacts-insert/>
    </enricher>
 </cs:collect>
 ```
 
-CollectionItemData is a variable context created by collection handling module that allow to maintain state for each item inside a collection. Every time the item is in context as the payload users will be able to access that data.
+recordVars is a variable context created by collection handling module that allow to maintain state for each item inside a collection. Every time the item is in context as the payload users will be able to access that data.
 
 **Why not to use MuleMessageCollection and store each item state in flow vars:** Using MuleMessageCollection has several disadvantages:
 * After a collection operation it would not be clear what is the content of the payload. It has been proved by the use of the foreach that having a payload with a collection of items as output it's much simple to understand by the suer.
@@ -86,7 +88,7 @@ This component will allow to split a collection into different collections and d
 
 ```xml
 <cs:split-collection>
-   <cs:split-condition when="collectionItemData['exists']"" batchSize="100">
+   <cs:split-condition when="recordVars['exists']"" batchSize="100">
       <google-contacts:bulk-update/>
    </cs:split-condition>
    <cs:default-condition batchSize="100">
@@ -99,9 +101,9 @@ This component will allow to split a collection into different collections and d
 
 Input:
 * Collection payload (collection, array, iterable, iterator, etc)
+* Collection Record<Payload> (collection, array, iterable, iterator, etc)
 Output:
-* Lazy collection (iterating items will fire collect inner MPs execution).
-* Each collection item it's marks as successful, ignored (filtered) or failed
+* Iterator of Record<Payload>.
 
 Behaviour:
 * For each item in the input collection the expression of the split-condition will be evaluated. Once there's a condition matching then that item is stored in the sub-collection of that split-condition and no other condition will be evaluated.
@@ -126,12 +128,12 @@ Collection splitting will allow to split the result of a collection operation ba
 </cs:split-collection>
 ```
 
-## Collection reduce
+## Collection summarise
 
 This component will get a collection of items and will generate a summary object containing the result of each record.
 
 ```xml
-<cs:reduce recordSummaryId="#['Salesforce to magento sync for client ' + flowVars['clientId'] + ' executed ' + flowVars['executionDate']]" 
+<cs:summarise recordSummaryId="#['Salesforce to magento sync for client ' + flowVars['clientId'] + ' executed ' + flowVars['executionDate']]" 
  recordId="recordVars['id']" 
  recordStatus['status'] 
  recordStatusDescription="['statusDescription']"/>
@@ -144,6 +146,7 @@ This component will get a collection of items and will generate a summary object
 
 Input:
 * Collection payload (collection, array, iterable, iterator, etc)
+* Collection Record<Payload> (collection, array, iterable, iterator, etc)
 Output:
 * A RecordSetSummary.
 
