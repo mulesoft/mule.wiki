@@ -133,6 +133,7 @@ Collection splitting will allow to split the result of a collection operation ba
 Collection handling module will include extensions for MEL:
 * recordVars: This are variables at the record level
 * functions:
+* * _isSuccessfulRecord()_: Returns true if the current record was not mark as failed or ignored, false otherwise.
 * * _isFailedRecord()_: Returns true if the current record is marked as failed, false otherwise.
 * * _isIgnoredRecord()_: Returns true if the current record is marked as ignored, false otherwise.
 * * _failureException()_: Returns the exception that cause this record to be marked as failed. It will fail if the record was not marked as failed.
