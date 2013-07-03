@@ -68,11 +68,11 @@ Behaviour:
 We need a mechanism to hold data related to each payload item. This is required in order to store result of operations executed per item basis and then be able to use that data in other mule components. This is the case were we want to split a collection of items base on the existence or not of this item in an external system.
 
 ```xml
-<cs:collect>
+<cs:foreach>
    <enricher target="recordVars['exists']">
        <google:contacts-insert/>
    </enricher>
-</cs:collect>
+</cs:foreach>
 ```
 
 recordVars is a variable context created by collection handling module that allow to maintain state for each item inside a collection. Every time the item is in context as the payload users will be able to access that data.
