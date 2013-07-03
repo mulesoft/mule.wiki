@@ -181,7 +181,7 @@ public class RecordSummary
 Behaviour:
 * Creates a RecordSetSummary and sets the RecordSetSummary.recordSetId value using the configured expression. 
 * For each item in the input collection it creates a RecordSummary with the values of the configured expressions + the recordVars values.
-* MPs used inside will be executed for each record but the result will be discarded. Still this MPs can be useful for adding new recordVars to the record.
+* MPs defined inside cs:reduce will be executed for each record but the result payload will be discarded. Still this MPs can be useful for adding new recordVars to the record.
 
 # Risks
 
