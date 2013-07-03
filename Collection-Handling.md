@@ -194,7 +194,7 @@ Behaviour:
 
 **Sample use case: I want to create a CSV summary of the individual results - list every ID and the status OR list every error, the ID, and the status**
 
-```java
+```xml
 <!-- for each record the user already created a recordVar id, status and statusDescription so there's no need to configure them explicitly -->
 <cs:reduce recordSummaryId="#['Salesforce to magento sync for client ' + flowVars['clientId'] + ' executed ' + flowVars['executionDate']]"/>
 <foreach>
@@ -205,7 +205,7 @@ Behaviour:
 
 **Sample use case: I want to create an email summary of the high level results - 100 records processed, 10 were errors**
 
-```java
+```xml
 <!-- for each record the user already created a recordVar id, status and statusDescription so there's no need to configure them explicitly -->
 <cs:reduce recordSummaryId="#['Salesforce to magento sync for client ' + flowVars['clientId'] + ' executed ' + flowVars['executionDate']]"/>
 <!-- payload here contains a ResultSetSummary which contains the count of failed records, ignored records and successful records -->
