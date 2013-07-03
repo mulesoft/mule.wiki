@@ -128,89 +128,15 @@ Collection splitting will allow to split the result of a collection operation ba
 </cs:split-collection>
 ```
 
-## Collection summarise
+## MEL Context
 
-This component will get a collection of items and will generate a summary object containing the result of each record.
+Collection handling module will include extensions for MEL:
+* recordVars: This are variables at the record level
+* functions:
+* * _isFailedRecord()_: Returns true if the current record is marked as failed, false otherwise.
+* * _isIgnoredRecord()_: Returns true if the current record is marked as ignored, false otherwise.
+* * _failureException()_: Returns the exception that cause this record to be marked as failed. It will fail if the record was not marked as failed.
 
-```xml
-<cs:summarise recordSummaryId="#['Salesforce to magento sync for client ' + flowVars['clientId'] + ' executed ' + flowVars['executionDate']]" 
- recordId="recordVars['id']" 
- recordStatus="recordVars['status']" 
- recordStatusDescription="recordVars['statusDescription']"/>
-```
-
-**recordId** expression for identifying the record. Default value is _recordVars['id']_. This expression must return a not null value.
-
-**recordStatus** expression for getting the status of the record. Default value is _recordVars['status']_. This expression must return a not null value.
-
-**recordStatusDescription** expression for getting a description for the status of the record. Default value is _recordVars['statusDescription']_. This expression can return a null value.
-
-**recordSummaryId** expression for identifying the record set. Default value is _flowVars['recordSetId']_. This expression must return a not null value.
-
-Input:
-* Collection payload (collection, array, iterable, iterator, etc)
-* Collection Record<Payload> (collection, array, iterable, iterator, etc)
-Output:
-* A RecordSetSummary.
-
-```java
-public interface RecordSetSummary extends Iterator<RecordSummary>
-{
-    boolean hasNext();
-    RecordSummary next();
-    String getRecordSetId();
-    int getNumberOfFailedRecords();
-    int getNumberOfIgnoredRecords();
-    int getNumberOfSuccessfulRecords();
-}
-```
-**Why RecordSetSummary implements Iterator** This allows to use any other collection handling mule component after the reduce element. It also allows to support streaming in the same way the other components do. If we process 1TB of data then it's reasonable to think that the summary may by 1GB of data.
-
-```java
-public class RecordSummary
-{
-    public String getId();
-    public String getStatus()
-    public String getStatusDescription()
-    public Map<String, Object> getRecordVars()
-}
-```
-
-**Example of inner MPs inside cs:reduce**
-
-```xml
-<cs:summarise recordSummaryId="#['Salesforce to magento sync for client ' + flowVars['clientId'] + ' executed ' + flowVars['executionDate']]" recordId="recordVars['id']" recordStatus['status'] recordStatusDescription="['statusDescription']">
-   <expression-component>recordVars['clientEmailAddress'] = payload['emailAddress']</expression-component>
-</cs:summarise>
-```
-
-**Record var clientEmailAddress will be available in the summary**
-
-
-Behaviour:
-* Creates a RecordSetSummary and sets the RecordSetSummary.recordSetId value using the configured expression. 
-* For each item in the input collection it creates a RecordSummary with the values of the configured expressions + the recordVars values.
-* MPs defined inside cs:reduce will be executed for each record but the result payload will be discarded. Still this MPs can be useful for adding new recordVars to the record.
-
-**Sample use case: I want to create a CSV summary of the individual results - list every ID and the status OR list every error, the ID, and the status**
-
-```xml
-<!-- for each record the user already created a recordVar id, status and statusDescription so there's no need to configure them explicitly -->
-<cs:summarise recordSummaryId="#['Salesforce to magento sync for client ' + flowVars['clientId'] + ' executed ' + flowVars['executionDate']]"/>
-<foreach>
-   <logger message="Record with id #[payload.id] has status #[payload.status] and status description is #[payload.statusDescription]"/>
-</foreach>
-<!-- payload here contains a ResultSetSummary -->
-```
-
-**Sample use case: I want to create an email summary of the high level results - 100 records processed, 10 were errors**
-
-```xml
-<!-- for each record the user already created a recordVar id, status and statusDescription so there's no need to configure them explicitly -->
-<cs:summarise recordSummaryId="#['Salesforce to magento sync for client ' + flowVars['clientId'] + ' executed ' + flowVars['executionDate']]"/>
-<!-- payload here contains a ResultSetSummary which contains the count of failed records, ignored records and successful records -->
-<logger message="Number of records successful processed #[payload.numberOfSuccessfulRecords"], number of failed records #[payload.numberOfFailedRecords]"/>
-```
 # Risks
 
 * Need to think clearly how to integrate this changes with Foreach and spliter aggregator to avoid breaking backward compatibility and making them work nice together
