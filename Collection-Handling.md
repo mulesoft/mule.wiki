@@ -41,9 +41,9 @@ Collection Operations (names may change):
 This component will allow to do something for every item inside the payload collection. i.e.: for each salesforce account I need to verify if it exists or not in google as a contact.
 
 ```xml
-<cs:foreach>
+<colection-handling:foreach>
    <google-contacts:insert/>
-</cs:foreach>
+</colection-handling:foreach>
 ```
 Input:
 * Collection payload (collection, array, iterable, iterator, etc)
@@ -56,9 +56,9 @@ Behaviour:
 * The result of executing those message processors for each item is the result value stored in the output collection.
 
 ```xml
-<cs:foreach onFailureContinue="true">
+<colection-handling:foreach onFailureContinue="true">
    <google:contacts-insert/>
-</cs:foreach>
+</colection-handling:foreach>
 ```
 
 **onFailureContinue attribute:** if true then processing will continue regardless there is an error for a particular item. If false (default value) then during an error execution stops and exception strategy is called. 
@@ -68,11 +68,11 @@ Behaviour:
 We need a mechanism to hold data related to each payload item. This is required in order to store result of operations executed per item basis and then be able to use that data in other mule components. This is the case were we want to split a collection of items base on the existence or not of this item in an external system.
 
 ```xml
-<cs:foreach>
+<colection-handling:foreach>
    <enricher target="recordVars['exists']">
        <google:contacts-insert/>
    </enricher>
-</cs:foreach>
+</colection-handling:foreach>
 ```
 
 recordVars is a variable context created by collection handling module that allow to maintain state for each item inside a collection. Every time the item is in context as the payload users will be able to access that data.
@@ -87,14 +87,14 @@ recordVars is a variable context created by collection handling module that allo
 This component will allow to split a collection into different collections and do different processing for each of them. i.e.: I want to split salesforce account in those which already exists as google contacts and those which don't. Then for those which already exists I want to group them together in groups of 100 and do a  bulk contact update and for those which don't exists I want to group them together in groups of 100 and do a bulk contact insert
 
 ```xml
-<cs:split-collection>
-   <cs:split-condition when="recordVars['exists']"" batchSize="100">
+<colection-handling:split-collection>
+   <colection-handling:split-condition when="recordVars['exists']"" batchSize="100">
       <google-contacts:bulk-update/>
-   </cs:split-condition>
-   <cs:default-condition batchSize="100">
+   </colection-handling:split-condition>
+   <colection-handling:default-condition batchSize="100">
       <google-contacts:bulk-insert/>   
-   </cs:default-condition>
-</cs:split-collection>
+   </colection-handling:default-condition>
+</colection-handling:split-collection>
 ```
 
 **batchSize attribute:** Defines the maximum amount of elements to process through the child MPs of each condition. Default value is infinite.
@@ -115,20 +115,20 @@ Behaviour:
 Collection splitting will allow to split the result of a collection operation base on the execution. For that we are going to create specific condition elements inside collection splitter for success, ignored and failed items.
 
 ```xml
-<cs:split-collection>
-   <cs:ignored-item-condition>
+<colection-handling:split-collection>
+   <colection-handling:ignored-item-condition>
       <custom-processor class="org.mule.example.CreateIngoredItemsSummary"/>
-   </cs:ignored-item-condition>
-   <cs:failed-item-condition>
+   </colection-handling:ignored-item-condition>
+   <colection-handling:failed-item-condition>
       <custom-processor class="org.mule.example.CreateFailedItemsSummary"/>
-   </cs:failed-item-condition>
-   <cs:successful-item-condition>
+   </colection-handling:failed-item-condition>
+   <colection-handling:successful-item-condition>
       <custom-processor class="org.mule.example.CreateSuccessfulItemsSummary"/>
-   </cs:successful-item-condition>
-</cs:split-collection>
+   </colection-handling:successful-item-condition>
+</colection-handling:split-collection>
 ```
 
-## MEL Context
+## MEL Extensions
 
 Collection handling module will include extensions for MEL:
 * recordVars: This are variables at the record level
@@ -137,6 +137,28 @@ Collection handling module will include extensions for MEL:
 * * _isFailedRecord()_: Returns true if the current record is marked as failed, false otherwise.
 * * _isIgnoredRecord()_: Returns true if the current record is marked as ignored, false otherwise.
 * * _failureException()_: Returns the exception that cause this record to be marked as failed. It will fail if the record was not marked as failed.
+
+## Streaming
+
+This component can wrap a set of collection operations and will cause that those operations are executed using streaming. This prevents memory starvation when consuming big data.
+
+```xml
+<colection-handling:streaming>
+   <colection-handling:split-collection>
+      <colection-handling:ignored-item-condition>
+         <custom-processor class="org.mule.example.CreateIngoredItemsSummary"/> 
+      </colection-handling:ignored-item-condition>
+      <colection-handling:failed-item-condition>
+         <custom-processor class="org.mule.example.CreateFailedItemsSummary"/>
+      </colection-handling:failed-item-condition>
+      <colection-handling:successful-item-condition>
+         <custom-processor class="org.mule.example.CreateSuccessfulItemsSummary"/>
+      </colection-handling:successful-item-condition>
+   </colection-handling:split-collection>
+</collection-handling:streaming>
+```
+
+
 
 # Risks
 
