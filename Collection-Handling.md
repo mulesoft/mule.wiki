@@ -144,17 +144,33 @@ This component can wrap a set of collection operations and will cause that those
 
 ```xml
 <colection-handling:streaming>
-   <colection-handling:split-collection>
-      <colection-handling:ignored-item-condition>
-         <custom-processor class="org.mule.example.CreateIngoredItemsSummary"/> 
-      </colection-handling:ignored-item-condition>
-      <colection-handling:failed-item-condition>
-         <custom-processor class="org.mule.example.CreateFailedItemsSummary"/>
-      </colection-handling:failed-item-condition>
-      <colection-handling:successful-item-condition>
-         <custom-processor class="org.mule.example.CreateSuccessfulItemsSummary"/>
-      </colection-handling:successful-item-condition>
-   </colection-handling:split-collection>
+   <collection-handling:foreach>
+       <enricher target="recordVars['exists']">
+           <choice>
+               <when expression="#[payload['id'].contains('e')]">
+                   <set-payload value="#[true]"/>
+               </when>
+               <otherwise>
+                   <set-payload value="#[false]"/>
+               </otherwise>
+            </choice>
+       </enricher>
+       <expression-component>recordVars['id'] = payload['id']</expression-component>
+   </collection-handling:foreach>
+   <collection-handling:split-collection>
+      <collection-handling:split-condition when="#[recordVars['exists']]" batchSize="100">
+          <custom-processor class="org.mule.module.collectionhandling.CollectionSplitTestCase$BulkInsert"/>
+          <!-- here bulk operation returns an object which contains status for each element that was inserted -->
+          <expression-component>recordVars['status'] = 'inserted'</expression-component>
+      </collection-handling:split-condition>
+      <collection-handling:default-condition batchSize="100">
+          <custom-processor class="org.mule.module.collectionhandling.CollectionSplitTestCase$BulkUpdate"/>
+          <expression-component>recordVars['status'] = 'updated'</expression-component>
+      </collection-handling:default-condition>
+   </collection-handling:split-collection>
+   <collection-handling:foreach>
+      <logger level="ERROR" message="Payload with id #[recordVars['status']] was #[recordVars['status']] and result was #[payload['status'].get(recordVars['id'])]"/>
+   </collection-handling:foreach>
 </collection-handling:streaming>
 ```
 
