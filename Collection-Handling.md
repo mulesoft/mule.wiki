@@ -174,7 +174,26 @@ This component can wrap a set of collection operations and will cause that those
 </collection-handling:streaming>
 ```
 
+Input:
+* Collection payload (collection, array, iterable, iterator, etc)
+* Collection Record<Payload> (collection, array, iterable, iterator, etc)
+Output:
+* Consumed stream
 
+Behaviour:
+* Child message processors will be executed doing streaming.
+
+*Why not do streaming always* Because streaming has certain limitations and in most of the use cases users won't need to do streaming thus don't need to worry about streaming limitations.
+
+*Limitations*
+* Streaming delays the execution of MPs inside each collection handling scope (foreach, split, etc) until they are consumed from the collection stream. This requires that the collection stream must be consume inside the context of the flow were the collection streaming is happening in order to avoid lossing the context of execution (java method call stack).
+* The limitation described above also does not allow to include flow-ref, vm endpoints or async scope within streaming scope.
+
+*Why not to use an attribute in each collection handling scope* Because when using streaming most likely there's going a be a set of collection handling scopes that will have to execute using streaming. So that would require adding the attribute in all of them which is cumbersome and error prone. It also does not provides a clear delimitation of which part of the flow is doing streaming.
+
+*How can I stream the collection as response of the Message Source*
+
+This is a limitation of using an scope for defining streaming boundaries. What we can do to overcome this problem is to add an attribute in the streaming scope to allow to leave the stream open. As this won't be the default behaviour it's unlikely that an user configures it without knowing the implications.
 
 # Risks
 
