@@ -61,7 +61,7 @@ Behaviour:
 </colection-handling:foreach>
 ```
 
-**onFailureContinue attribute:** if true then processing will continue regardless there is an error for a particular item. If false (default value) then during an error execution stops and exception strategy is called. 
+**onFailureContinue attribute:** if true then processing will continue regardless there is an error for a particular item. If false (default value) then during an error execution stops and exception strategy is called.
 
 **Data associated with each collection item**
 
@@ -81,6 +81,7 @@ recordVars is a variable context created by collection handling module that allo
 * After a collection operation it would not be clear what is the content of the payload. It has been proved by the use of the foreach that having a payload with a collection of items as output it's much simple to understand by the suer.
 * Message aggregation: If the result payload must be a MuleMessageCollection then it's not clear what would happen with the flowVars defined inside the scope. Should all of them be maintained?. What happens when you define the same var for two different items?. What happens with the root message flow vars? Should them be present in the MuleMessage inside the collection operation?.
 * MuleMessage access inside MuleMessageCollection: It's not possible for some components (i.e: MEL) to access message parts (flowVars, inbound and outbound properties, etc) of a MuleMessage inside a MuleMessageCollection
+
 
 ## Collection splitting
 
@@ -126,6 +127,75 @@ Collection splitting will allow to split the result of a collection operation ba
       <custom-processor class="org.mule.example.CreateSuccessfulItemsSummary"/>
    </colection-handling:successful-item-condition>
 </colection-handling:split-collection>
+```
+
+## Collection filtering
+
+When you want to filter records inside a collection you can use existent mule filters.
+
+Use case: Filter all the records which status is complete
+
+```xml
+<collection-handling:foreach>
+   <choice>
+       <when expression="#[payload.status == 'complete']">
+           <message-filter>
+               <expression-filter expression="#[false]"/>
+           </message-filter>
+       </when>
+       <otherwise>
+           <logger/>
+       </otherwise>
+   </choice>
+</collection-handling:foreach>
+```
+
+**What happens with filtered records**
+
+In the same way as records that cause error are marked as failed when using onFailureContinue="true", records that are filtered are not removed but marked as filtered. This allows you to decide later if you want to process them or not in other collection handling elements.
+
+**How to process filtered records**
+
+To enable process of filtered records you can must use the attribute processIgnoredRecords="true.
+
+```xml
+<collection-handling:foreach>
+   <choice>
+       <when expression="#[payload.status == 'complete']">
+           <message-filter>
+               <expression-filter expression="#[false]"/>
+           </message-filter>
+       </when>
+       <otherwise>
+           <logger/>
+       </otherwise>
+   </choice>
+</collection-handling:foreach>
+<collection-handling:foreach processIgnoredRecords="true">
+   <!-- here you will have filtered records and successful records -->
+</collection-handling:foreach>
+```
+
+**How to process failed records**
+
+To enable process of failed records you can must use the attribute processFailedRecords="true.
+
+```xml
+<collection-handling:foreach>
+   <choice>
+       <when expression="#[payload.status == 'complete']">
+           <message-filter>
+               <expression-filter expression="#[false]"/>
+           </message-filter>
+       </when>
+       <otherwise>
+           <logger/>
+       </otherwise>
+   </choice>
+</collection-handling:foreach>
+<collection-handling:foreach processFailedRecords="true">
+   <!-- here you will have failed records and successful records -->
+</collection-handling:foreach>
 ```
 
 ## MEL Extensions
