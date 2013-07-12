@@ -156,7 +156,7 @@ In the same way as records that cause error are marked as failed when using onFa
 
 **How to process filtered records**
 
-To enable process of filtered records you can must use the attribute processIgnoredRecords="true.
+To enable process of filtered records you can must use the attribute processIgnoredRecords="true".
 
 ```xml
 <collection-handling:foreach>
@@ -178,7 +178,7 @@ To enable process of filtered records you can must use the attribute processIgno
 
 **How to process failed records**
 
-To enable process of failed records you can must use the attribute processFailedRecords="true.
+To enable process of failed records you can must use the attribute processFailedRecords="true".
 
 ```xml
 <collection-handling:foreach>
@@ -194,10 +194,10 @@ To enable process of failed records you can must use the attribute processFailed
 Collection handling module will include extensions for MEL:
 * recordVars: This are variables at the record level
 * functions:
-* * _isSuccessfulRecord()_: Returns true if the current record was not mark as failed or ignored, false otherwise.
-* * _isFailedRecord()_: Returns true if the current record is marked as failed, false otherwise.
-* * _isIgnoredRecord()_: Returns true if the current record is marked as ignored, false otherwise.
-* * _failureException()_: Returns the exception that cause this record to be marked as failed. It will fail if the record was not marked as failed.
+** _isSuccessfulRecord()_: Returns true if the current record was not mark as failed or ignored, false otherwise.
+** _isFailedRecord()_: Returns true if the current record is marked as failed, false otherwise.
+** _isIgnoredRecord()_: Returns true if the current record is marked as ignored, false otherwise.
+** _failureException()_: Returns the exception that cause this record to be marked as failed. It will fail if the record was not marked as failed.
 
 ## Streaming
 
