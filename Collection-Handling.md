@@ -182,16 +182,7 @@ To enable process of failed records you can must use the attribute processFailed
 
 ```xml
 <collection-handling:foreach>
-   <choice>
-       <when expression="#[payload.status == 'complete']">
-           <message-filter>
-               <expression-filter expression="#[false]"/>
-           </message-filter>
-       </when>
-       <otherwise>
-           <logger/>
-       </otherwise>
-   </choice>
+   <some-operation-that-can-fail/>
 </collection-handling:foreach>
 <collection-handling:foreach processFailedRecords="true">
    <!-- here you will have failed records and successful records -->
