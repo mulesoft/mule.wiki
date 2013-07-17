@@ -144,6 +144,7 @@ Any ideas for a better name?.
 Input:
 * Collection payload (collection, array, iterable, iterator, etc)
 * Collection Record<Payload> (collection, array, iterable, iterator, etc)
+
 Output:
 * Iterator of Record<Payload>.
 
