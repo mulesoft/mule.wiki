@@ -131,22 +131,37 @@ Collection splitting will allow to split the result of a collection operation ba
 
 ## Collection filtering
 
-When you want to filter records inside a collection you can use existent mule filters.
+This new element allows you to filter records inside a collection using an expression.
 
-Use case: Filter all the records which status is complete
+```xml
+<colection-handling:collection-record-filter expression="[payload['status']=='uptodate']/>
+```
+
+**Why not to name it collection-handling:filter**
+Because calling it just filter would suggest that it has the same behaviour as other mule filters when it doesn't.
+Any ideas for a better name?.
+
+Input:
+* Collection payload (collection, array, iterable, iterator, etc)
+* Collection Record<Payload> (collection, array, iterable, iterator, etc)
+Output:
+* Iterator of Record<Payload>.
+
+Behaviour:
+* For each item in the input collection the expression of the record-filter will be evaluated. If expression is true then record will be accepted by the filter, therefore will remain as a successful item in the collection. Otherwise it will be marked as an ignored record.
+
+For other use cases in which you need to gather information for each record in order to be able to filter it  you can use existent mule filters.
+
+Use case: Filter all the records that already exists in an external system.
 
 ```xml
 <collection-handling:foreach>
-   <choice>
-       <when expression="#[payload.status == 'complete']">
-           <message-filter>
-               <expression-filter expression="#[false]"/>
-           </message-filter>
-       </when>
-       <otherwise>
-           <logger/>
-       </otherwise>
-   </choice>
+   <enrich target="recordVars['exists']">
+      <external-system:record-exists/>
+   <enrich>   
+   <message-filter>
+      <expression-filter expression="#[recordVars['exists']]"/>
+   </message-filter>
 </collection-handling:foreach>
 ```
 
