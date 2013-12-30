@@ -24,10 +24,12 @@ The <all> in non parallel mode (current behaviour) throws an exception upon rout
 
 When set in parallel mode, failure in one route will not stop the other ones from being executed, which opens the possiblity to many routes failing. The behaviour in that case will be to aggregate the resulting messages in a MessageCollection as usual, setting each aggregated message's exception payload accordingly. After setting this MessageCollection into the payload, an exception will be thrown.
 
+A new timeout feature will be added to handle cases in which all routes did not completed in time. This is also valuable even if non-parallel mode is being used.
+
 # Syntax
 
 ```xml
-<all parallel="true" route-timeout="5000">
+<all parallel="true" timeout="5000">
     <threading-profile maxThreadsActive="5" />
     <flow-ref name="A" />
     <flow-ref name="B" />
@@ -36,7 +38,7 @@ When set in parallel mode, failure in one route will not stop the other ones fro
 ```
 
 * parallel attribute is optional and defaults to false
-* route-timeout attribute is in milliseconds and defaults to zero. Any value lower or equals to zero means no timeout
+* timeout attribute is in milliseconds and defaults to zero. Any value lower or equals to zero means no timeout.
 * threading-profile element is optional. If not specified, muleContext.getDefaultThreadingProfile(); will be used
 
 # Risks
