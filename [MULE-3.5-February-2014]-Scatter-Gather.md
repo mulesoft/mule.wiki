@@ -1,9 +1,8 @@
 [OPEN TO DISCUSSION]
 
-Jiras:
+Jira:
 
-* https://www.mulesoft.org/jira/browse/MULE-6432
-* https://www.mulesoft.org/jira/browse/MULE-6889
+* https://www.mulesoft.org/jira/browse/MULE-7207
 
 Forum discussion: TBD
 
