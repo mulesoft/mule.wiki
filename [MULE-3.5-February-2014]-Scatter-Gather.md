@@ -1,10 +1,7 @@
 [OPEN TO DISCUSSION]
 
-Jira:
-
-* https://www.mulesoft.org/jira/browse/MULE-7207
-
-Forum discussion: TBD
+* Jira: https://www.mulesoft.org/jira/browse/MULE-7207
+* Forum discussion: http://forum.mulesoft.org/mulesoft/topics/_mule_3_5_february_2014_scatter_gather
 
 # Motivation / Context
 
