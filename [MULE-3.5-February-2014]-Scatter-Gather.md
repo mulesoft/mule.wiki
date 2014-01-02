@@ -59,17 +59,31 @@ Following is a comprehensive list of behaviour differences between &lt;all&gt; a
 
 # Syntax
 
+## Minimum syntax
+
 ```xml
-&lt;scatter-gather timeout="5000"&gt;
-    &lt;threading-profile maxThreadsActive="5" /&gt;
-    &lt;flow-ref name="A" /&gt;
-    &lt;vm:outbound-endpoint path="foo" /&gt;
-    &lt;sfdc:upsert ..... /&gt;
-&lt;/all&gt;
+<scatter-gather>
+    <flow-ref name="A" />
+    <vm:outbound-endpoint path="foo" />
+    <sfdc:upsert ..... />
+</scatter-gather>
+```
+
+This syntax assumes a default threading profile -the one returned by muleContext.getDefaultThreadingProfile() and without timeout
+
+## Complete syntax
+
+```xml
+<scatter-gather timeout="5000">
+    <threading-profile maxThreadsActive="5" />
+    <flow-ref name="A" />
+    <vm:outbound-endpoint path="foo" />
+    <sfdc:upsert ..... />
+</scatter-gather>
 ```
 
 * timeout attribute is in milliseconds and defaults to zero. Any value lower or equals to zero means no timeout.
-* threading-profile element is optional. If not specified, muleContext.getDefaultThreadingProfile() will be used
+* threading-profile element is optional.
 
 # Risks
 
