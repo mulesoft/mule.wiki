@@ -1,3 +1,5 @@
+[OPEN TO DISCUSSION]
+
 Jiras:
 
 * https://www.mulesoft.org/jira/browse/MULE-6432
