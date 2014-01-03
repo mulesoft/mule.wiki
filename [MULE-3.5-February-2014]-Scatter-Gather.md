@@ -34,6 +34,22 @@ CompositeRoutingException will be a new type of exception extending RoutingExcep
 
 For each scattered event, a timeout will be used to make sure that all routes are completed in time. If the timeout is exceeded, a RoutingTimeoutException will be thrown.
 
+## Custom Gathering strategies
+
+There're some scenarios in which a custom gathering strategy might be needed, for example, to merge message properties added by different branches.
+
+To do this, the following interface will be provided
+
+```java
+
+public interface GatherStrategy {
+
+    public MuleEvent gather(MuleEvent originalEvent, List<MuleEvent> events);
+}
+```
+
+The gather method will receive an ordered list in which each event's position matches the order of its corresponding route alongside the original event that was scattered.
+ 
 # Differences between scatter-gather and &lt;all&gt;
 
 At the beginning of this spec we already discussed the difference between doing sequential and parallel multicasting. The question you might be asking is "why a new element over adding a parallel='true' attribute on the &lt;all&gt; router?"
@@ -72,7 +88,7 @@ This syntax assumes a default threading profile -the one returned by muleContext
 ## Complete syntax
 
 ```xml
-<scatter-gather timeout="5000">
+<scatter-gather timeout="5000" gather-strategy="#[myCustomGatherStrategy]">
     <threading-profile maxThreadsActive="5" />
     <flow-ref name="A" />
     <vm:outbound-endpoint path="foo" />
@@ -82,6 +98,10 @@ This syntax assumes a default threading profile -the one returned by muleContext
 
 * timeout attribute is in milliseconds and defaults to zero. Any value lower or equals to zero means no timeout.
 * threading-profile element is optional.
+* gather-strategy: This optional attribute allows setting a custom gathering strategy. Possible values are:
+** A constant String with the canonical name of a class that implements GatherStrategy. That class needs to have a default constructor
+** A MEL expression that resolves to a String like the one described above
+** A MEL expression that resolves to a GatherStrategy instance.
 
 # Risks
 
