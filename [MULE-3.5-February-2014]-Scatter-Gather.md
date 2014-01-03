@@ -42,7 +42,7 @@ To do this, the following interface will be provided
 
 ```java
 
-public interface GatherStrategy {
+public interface EventMergeStrategy {
 
     public MuleEvent gather(MuleEvent originalEvent, List<MuleEvent> events);
 }
@@ -88,7 +88,7 @@ This syntax assumes a default threading profile -the one returned by muleContext
 ## Complete syntax
 
 ```xml
-<scatter-gather timeout="5000" gather-strategy="#[myCustomGatherStrategy]">
+<scatter-gather timeout="5000" merge-strategy="#[myCustomGatherStrategy]">
     <threading-profile maxThreadsActive="5" />
     <flow-ref name="A" />
     <vm:outbound-endpoint path="foo" />
@@ -104,7 +104,7 @@ threading-profile
 
 This element is optional. Allows configuring the underlying thread pool.
 
-### gather-strategy
+### merge-strategy
 
 This optional attribute allows setting a custom gathering strategy. Possible values are:
 * A constant String with the canonical name of a class that implements GatherStrategy. That class needs to have a default constructor
