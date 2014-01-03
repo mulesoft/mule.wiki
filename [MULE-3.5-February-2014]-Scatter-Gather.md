@@ -89,10 +89,12 @@ This syntax assumes a default threading profile -the one returned by muleContext
 
 ```xml
 <scatter-gather timeout="5000" merge-strategy="#[myCustomGatherStrategy]">
-    <threading-profile maxThreadsActive="5" />
+    <custom-merge-strategy [class="org.my.custom.EventMergeStrategy" | ref="beanReference"] />
     <flow-ref name="A" />
     <vm:outbound-endpoint path="foo" />
     <sfdc:upsert ..... />
+
+    <threading-profile maxThreadsActive="5" />
 </scatter-gather>
 ```
 
