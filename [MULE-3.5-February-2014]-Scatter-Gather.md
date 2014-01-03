@@ -106,12 +106,13 @@ This attribute is in milliseconds and defaults to zero. Any value lower or equal
 
 This element is optional. Allows configuring the underlying thread pool.
 
-### merge-strategy
+### custom-merge-strategy
 
-This optional attribute allows setting a custom gathering strategy. Possible values are:
-* A constant String with the canonical name of a class that implements GatherStrategy. That class needs to have a default constructor
-* A MEL expression that resolves to a String like the one described above
-* A MEL expression that resolves to a GatherStrategy instance.
+This optional element allows setting a custom gathering strategy. You can either set the attribute:
+* class: A String with the canonical name of a class that implements EventMergeStrategy. That class needs to have a default constructor
+* ref: the name of a registered bean that implements EventMergeStrategy
+
+You can't set name and ref at the same time. Doing so will result in an exception when starting the application
 
 # Risks
 
