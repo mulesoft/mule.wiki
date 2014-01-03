@@ -44,7 +44,7 @@ To do this, the following interface will be provided
 
 public interface EventMergeStrategy {
 
-    public MuleEvent gather(MuleEvent originalEvent, List<MuleEvent> events);
+    public MuleEvent merge(MuleEvent originalEvent, List<MuleEvent> events);
 }
 ```
 
