@@ -99,8 +99,8 @@ This syntax assumes a default threading profile -the one returned by muleContext
 ###timeout
 
 This attribute is in milliseconds and defaults to zero. Any value lower or equals to zero means no timeout.
-###
-threading-profile
+
+###threading-profile
 
 This element is optional. Allows configuring the underlying thread pool.
 
