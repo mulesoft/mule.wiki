@@ -32,7 +32,7 @@ CompositeRoutingException will be a new type of exception extending RoutingExcep
 
 ## Timeout
 
-For each scattered event, a timeout will be used to make sure that no routes takes more than a certain amount of milliseconds in being completed. If the timeout is exceeded, a RoutingTimeoutException will be attached to that route
+For each scattered event, a timeout will be used to make sure that no routes takes more than a certain amount of milliseconds in being completed. If the timeout is exceeded, a ResponseTimeoutException will be attached to that route
 
 ## Custom Gathering strategies
 
