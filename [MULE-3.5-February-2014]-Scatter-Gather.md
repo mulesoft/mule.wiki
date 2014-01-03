@@ -17,7 +17,7 @@ A new element needs to be added so that all routes can be executed in parallel.
 # Uses cases
 
 * As a developer, I want to be able to multicast a message in parallel. The thread executing the flow that owns the router should wait until all routes finish.
-* As a developer, I want to be able to configure a timeout so that an exception is thrown if all routes were not completed in a certain amount of time
+* As a developer, I want to be able to configure a timeout so that an exception is thrown if a route is not completed in a certain amount of time
 * As a developer, I want exceptions to be grouped in case of routes failing
 
 # Behaviour
@@ -32,7 +32,7 @@ CompositeRoutingException will be a new type of exception extending RoutingExcep
 
 ## Timeout
 
-For each scattered event, a timeout will be used to make sure that all routes are completed in time. If the timeout is exceeded, a RoutingTimeoutException will be thrown.
+For each scattered event, a timeout will be used to make sure that no routes takes more than a certain amount of milliseconds in being completed. If the timeout is exceeded, a RoutingTimeoutException will be attached to that route
 
 ## Custom Gathering strategies
 
