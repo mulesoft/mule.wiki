@@ -99,9 +99,9 @@ This syntax assumes a default threading profile -the one returned by muleContext
 * timeout attribute is in milliseconds and defaults to zero. Any value lower or equals to zero means no timeout.
 * threading-profile element is optional.
 * gather-strategy: This optional attribute allows setting a custom gathering strategy. Possible values are:
-** A constant String with the canonical name of a class that implements GatherStrategy. That class needs to have a default constructor
-** A MEL expression that resolves to a String like the one described above
-** A MEL expression that resolves to a GatherStrategy instance.
+1. A constant String with the canonical name of a class that implements GatherStrategy. That class needs to have a default constructor
+2. A MEL expression that resolves to a String like the one described above
+3. A MEL expression that resolves to a GatherStrategy instance.
 
 # Risks
 
