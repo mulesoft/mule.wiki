@@ -88,7 +88,7 @@ This syntax assumes a default threading profile -the one returned by muleContext
 ## Complete syntax
 
 ```xml
-<scatter-gather timeout="5000" merge-strategy="#[myCustomGatherStrategy]">
+<scatter-gather timeout="5000">
     <custom-merge-strategy [class="org.my.custom.EventMergeStrategy" | ref="beanReference"] />
     <flow-ref name="A" />
     <vm:outbound-endpoint path="foo" />
