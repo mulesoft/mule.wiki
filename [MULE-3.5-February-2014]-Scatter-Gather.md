@@ -28,7 +28,7 @@ The router will execute all routes concurrently. The thread executing the flow t
 
 If there's no failure, results are aggregated into a MessageCollection. Failure in one route will not stop the other ones from being executed, which opens the possibility to many routes failing. The behaviour in that case will be to aggregate the resulting messages in a MessageCollection as usual, setting each aggregated message's exception payload accordingly. After setting this MessageCollection into the payload, a CompositeRoutingException will be thrown.
 
-CompositeRoutingException will be a new type of exception extending RoutingException. It will link map each exception to a route by using a sequential route id.
+CompositeRoutingException will be a new type of exception extending MessagingException. It will map each exception to a route by using a sequential route id.
 
 ## Timeout
 
