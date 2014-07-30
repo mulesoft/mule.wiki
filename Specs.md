@@ -1,0 +1,1 @@
+Technical specs for new Mule features
