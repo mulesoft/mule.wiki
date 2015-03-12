@@ -183,6 +183,10 @@ As explained before, the initialisation order was not being respected by either 
 The initialisation order is this:
 
 * ObjectStoreManager
+* ExpressionEvaluator
+* ExpressionEnricher
+* ExpressionLanguageExtension
+* ExpressionLanguage
 * Config
 * Connector
 * Agent
