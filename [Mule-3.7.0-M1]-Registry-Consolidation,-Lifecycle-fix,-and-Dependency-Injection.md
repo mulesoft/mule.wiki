@@ -136,9 +136,9 @@ Before this refactor, that mechanism worked because the TransientRegistry alread
 
 However, this is not a consistent behavior, because the user can declare this:
 
-<bean id="myComponent" class="org.my.Component">
-	<property name="queueManager" ref="_muleQueueManager" />
-</bean>
+    <bean id="myComponent" class="org.my.Component">
+       <property name="queueManager" ref="_muleQueueManager" />
+    </bean>
 
 In this case, the myComponent bean would get the local QueueManager instead of the cluster one.
 
@@ -146,99 +146,101 @@ This issue is solved by the unification of the registries, but it introduces ano
 
 The solution to that problem goes as follows:
 
-When the MuleContext is created, by default it will still have one registry, but it will no longer be a TransientRegistry but a SimpleRegistry
-The SimpleRegistry will catch any object registered before Spring kicks in
-When the SpringRegistry is created, its ConfigurationBuilder will iterate through all other registries and will take over its registered objects. Objects and registries that have been taken over, are said to have been monopolized
-Each monopolized registry is removed from the MuleContext
-When the SpringRegistry is asked for a monopolized object, it guarantees that the return instance is the exact same that used to live in the SimpleRegistry
+* When the MuleContext is created, by default it will still have one registry, but it will no longer be a TransientRegistry but a SimpleRegistry
+* The SimpleRegistry will catch any object registered before Spring kicks in
+* When the SpringRegistry is created, its ConfigurationBuilder will iterate through all other registries and will take over its registered objects. Objects and registries that have been taken over, are said to have been monopolized
+* Each monopolized registry is removed from the MuleContext
+* When the SpringRegistry is asked for a monopolized object, it guarantees that the return instance is the exact same that used to live in the SimpleRegistry
 
 
 In this way we achieve:
 
-Backwards compatibility with agents and core extensions
-A consistent mechanism for overriding definitions
-The overridden objects get a fair treatment regarding initialisation and dependency injection
+* Backwards compatibility with agents and core extensions
+* A consistent mechanism for overriding definitions
+* The overridden objects get a fair treatment regarding initialisation and dependency injection
 
-Adding custom registries
+### Adding custom registries
 
 We will continue to support adding user registries, but since we know of nobody doing that and because we already identified that as a source of problems, that functionality will be deprecated.
 
 Also, dependency injection will not be supported on custom registries.
 
-Lifecycle
+# Lifecycle
 
 The only missing piece after doing all the changes above, is to no longer rely on the object container to fire the lifecycle phases anymore. Considering the notion of the registry as a “magic bucket” which makes all components transition together, then yes, registries are still responsible for firing those phases on the objects they own, but that’s a concern of each particular implementation of the Registry interface, not something we delegate into a Spring init-method for example.
 
 In that way, the Registry interface continues to extend the Lifecycle one but lifecycle will only be applied once that:
 
-All objects are instantiated
-All objects have been fully injected
-All post processors have been executed
-A LifecycleManager instance is available to make this transitions. No manual invocation of lifecycle methods at a registry level
+* All objects are instantiated
+* All objects have been fully injected
+* All post processors have been executed
+* A LifecycleManager instance is available to make this transitions. No manual invocation of lifecycle methods at a registry level
 
-Initialisation order
+## Initialisation order
 
 As explained before, the initialisation order was not being respected by either the TransientRegistry nor the Spring one. Now that initialisation only fires once all objects are injected, the order being respected becomes more relevant.
 
 The initialisation order is this:
 
-ObjectStoreManager
-Config
-Connector
-Agent
-Model
-FlowConstruct
-Initialisable
+* ObjectStoreManager
+* Config
+* Connector
+* Agent
+* Model
+* FlowConstruct
+* Initialisable
 
 Notice that a new interface has been added: Config. That is a new marker interface that is to be implemented by configs of new connector-ish modules such as the new Http connector introduced in 3.6. For now it’s just an empty interface, but we reserve the right to grow it.
 
-GOTCHA: You might be wondering what happens if a given object implements more than one of those interfaces. There’s logic present to ensure that the same object is not initialised twice.
+**GOTCHA:** You might be wondering what happens if a given object implements more than one of those interfaces. There’s logic present to ensure that the same object is not initialised twice.
 
-Initialise dependencies first
+## Initialise dependencies first
 
 Another advantage of this change is that now we can fire the phases not only in a type base order, but we can also do it based on dependency order. For example, if object A depends on B, we will now be able to know that B needs to get its lifecycle phases before A. This will of course work only as long as the dependency is expressed through a Spring bean definition or by the use of JSR-330 annotations
-Risks
+
+# Risks
 
 The 11K+ tests of the ESB passes with these changes. However, we did found some tests which had bogus lifecycle code designed to work around the issues described in this document. Thus, there’s a risk of cloud connectors and custom components which are also taking these bugs as a feature to fail initialisation. 
 
 However we believe however that if we clearly notify these changes and provide a well guided migration guide, those components (if they exists) should be adapted easily (it would not be new behavior, it would be removing a workaround after the original bug was fixed).
 
-Impact
+# Impact
 
-Studio Impact
+## Studio Impact
 
 Not initial impact in Studio is detected before hand, but the Studio team should advice.
 
-DevKit Impact
+## DevKit Impact
 
 Devkit should verify that:
 
-The lifecycle changes don’t break any of the supported connectors
-Devkit provides manual support for @Inject to be applied to a limited set of types. We should verify that the manual support doesn’t break with the new platform provided support, and that JSR-330 works well with all the Devkit adapters and wrappers
+* The lifecycle changes don’t break any of the supported connectors
+* Devkit provides manual support for @Inject to be applied to a limited set of types. We should verify that the manual support doesn’t break with the new platform provided support, and that JSR-330 works well with all the Devkit adapters and wrappers
 
-MMC Impact
+## MMC Impact
 
 Sanity check
 
-CH Impact
+## CH Impact
 
 Sanity check. Verify that the CH custom modules keep functioning correctly
 
-API Manager impact
+## API Manager impact
 
 The gateway use its own registries. This spec was discussed with part of the Gateway team and initially they didn’t see this as a major problem, but they will need to test and investigate further.
 Sanity check. Verify that the custom modules keep functioning correctly
 
-MUNIT
+## MUNIT
 
 Sanity check
-Migration Impact
+
+## Migration Impact
 
 Only custom components which used the lifecycle bug as a feature. We should provide documentation, blog posts and migration guide for such cases.
 
-Documentation Impact
+## Documentation Impact
 
-Add migration guide
-List deprecated components and its advised replacements
-Add examples of how to use JSR-330
-We could create a docs page explaining the inner mechanics of this (such as the ObjectLimbo), but I’m not convinced that is worth it since this is not really a new feature but a long overdue bug fix
+* Add migration guide
+* List deprecated components and its advised replacements
+* Add examples of how to use JSR-330
+* We could create a docs page explaining the inner mechanics of this (such as the ObjectLimbo), but I’m not convinced that is worth it since this is not really a new feature but a long overdue bug fix
