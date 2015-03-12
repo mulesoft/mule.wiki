@@ -7,36 +7,8 @@
 * https://www.mulesoft.org/jira/browse/MULE-4813
 
 # Motivation / Context
+
 ## Registry Split
-Interoperability and dependency injection
-Lifecycle breaks its own contract
-Uses cases
-Non Functional Requirements
-Registry unification
-Replacing the TransientRegistry
-SimpleRegistry
-Bootstrap
-Override mechanisms
-Adding custom registries
-Lifecycle
-Initialisation order
-Initialise dependencies first
-Risks
-Impact
-Studio Impact
-DevKit Impact
-MMC Impact
-CH Impact
-API Manager impact
-MUNIT
-Migration Impact
-Documentation Impact
-
-
-
-Motivation / Context
-
-Registry Split
 
 As we all know, the MuleContext contains the concept of an object registry. The mule registry is basically a set of key-value pairs used to gain access to relevant mule components, such as connectors, factories, object stores, managers (such as the QueueManager), etc.
 
@@ -46,7 +18,7 @@ The registry implementation is decoupled via a Registry interface. This is so to
 To allow the core mule to not depend on a third party container such as Spring or Guice.  Currently however, the SpringRegistry is the only implementation used.
 To allow users running in embedded mode to plug their own object container.
 
-CONTEXT NOTE: We checked with support, we currently know of no customer which is actually adding his own registry.
+**CONTEXT NOTE:** We checked with support, we currently know of no customer which is actually adding his own registry.
 
 As a result, when a MuleContext is created, it creates a registry broker  with two registries;  i) an instance of TransientRegistry, which is a very basic implementation of the Registry contract ii) On top of that, the spring-config module also adds a SpringRegistry, which is another implementation of Registry which relies on Spring.
 
@@ -54,33 +26,35 @@ The registered mule components are then split as follows:
 
 The TransientRegistry contains:
 
-All the objects declared in a registry-bootstrap.properties file
-Any objects created and registry manually via muleContext.getRegistry().registerXX(), which usually happens in CoreExtension and Agent instances
+* All the objects declared in a registry-bootstrap.properties file
+* Any objects created and registry manually via muleContext.getRegistry().registerXX(), which usually happens in CoreExtension and Agent instances
 
-The Spring Registry contains
+The Spring Registry contains:
 
-Every component that was created through an XML config (connectors, configs, flows, message processors, etc).
+* Every component that was created through an XML config (connectors, configs, flows, message processors, etc).
 
 
 Spring is then used to host most of the registry objects, including every component which is created from reading an application’s XML configuration (since Spring is used to parse the XML). The TransientRegistry is given priority over every other registry. When an object is requested from the main registry, it searches all registries until a match is found. Because the TransientRegistry goes first, its objects will always have priority.
 
-Interoperability and dependency injection
+## Interoperability and dependency injection
 
 Because the objects live in two separate registries, then some issues arise:
 
-Dependency Injection between registries is out of the question. If an object in registry A depends on an object X from registry B, there’s no way to perform that injection (registries start in order)
-Objects in the TransientRegistry cannot access the ones in other registries. For example, the QueueManager lives in the TransientRegistry. That means that when it’s initialised it cannot access the main mule configuration, because such configuration is set through XML and thus lives in the Spring registry, which is started later.
-Overrides are inconsistent. For example, the Cluster extension replaces the default QueueManager and ObjectStore instances by cluster aware versions. Because the TransientRegistry has priority, those are only replaced there. That works fine when doing a manual lookup, but if a component uses Spring dependency injection to get a QueueManager, it will get the local version instead.
+* Dependency Injection between registries is out of the question. If an object in registry A depends on an object X from registry B, there’s no way to perform that injection (registries start in order)
+* Objects in the TransientRegistry cannot access the ones in other registries. For example, the QueueManager lives in the TransientRegistry. That means that when it’s initialised it cannot access the main mule configuration, because such configuration is set through XML and thus lives in the Spring registry, which is started later.
+* Overrides are inconsistent. For example, the Cluster extension replaces the default QueueManager and ObjectStore instances by cluster aware versions. Because the TransientRegistry has priority, those are only replaced there. That works fine when doing a manual lookup, but if a component uses Spring dependency injection to get a QueueManager, it will get the local version instead.
 
 The bottom line is that there’s a functional dependency between the TransientRegistry and the SpringRegistry, due to the fact that:
-The Spring registry contains the SimpleRegistryBootstrap
-The Spring registry contains the MuleContext
-Because the Spring registry starts flows, connectors, batch jobs and other components that depend on objects started through the registry bootstrap, we can't start the spring registry before the TransientRegistry.
-These issues prevents us from:
-Have a solid IoC mechanism
-Have a consistent lifecycle across registries
+* The Spring registry contains the SimpleRegistryBootstrap
+* The Spring registry contains the MuleContext
+* Because the Spring registry starts flows, connectors, batch jobs and other components that depend on objects started through the registry bootstrap, we can't start the spring registry before the TransientRegistry.
 
-Lifecycle breaks its own contract
+These issues prevents us from:
+
+* Have a solid IoC mechanism
+* Have a consistent lifecycle across registries
+
+## Lifecycle breaks its own contract
 
 Finally but definitely not least, the probably most serious issue with the current registry implementation is how it manages lifecycle. Although this is the most severe problem, I saved it for last because it’s greatly influenced by all the other problems.
 
@@ -88,10 +62,10 @@ The registry has an additional responsibility aside from the ones already descri
 
 The lifecycle is comprised by 4 phases:
 
-Initialise
-Start
-Stop
-Dispose
+* Initialise
+* Start
+* Stop
+* Dispose
 
 This is conceptually fine, but the implementation has a lot of problems. The lifecycle is not implemented as something that leverages the registry to make sure that all the important components are transitioned harmoniously. Instead, each registry is in charge of portions of that lifecycle, while some others are handled separately. This leads to inconsistent behavior:
 
@@ -100,49 +74,50 @@ The SpringRegistry on the other hand, automatically executes the initialise phas
 The SpringRegistry also shows a similar behavior towards the dispose phase.
 Because the functionality is part of the registry instead of leveraging it, each new registry can potentially have a different behavior.
 
-Uses cases
+# Uses cases
 
-As a developer, I want to be able to use dependency injection either through Spring XML definitions or by the use of JSR-330 annotations
-As a developer, I want to be able to rely on the platform to have fully instantiated and injected all managed objects BEFORE the lifecycle is applied
+* As a developer, I want to be able to use dependency injection either through Spring XML definitions or by the use of JSR-330 annotations
+* As a developer, I want to be able to rely on the platform to have fully instantiated and injected all managed objects BEFORE the lifecycle is applied
 
 Other than this particular use cases, the overall goal of fixing this is that as we start to dig deeper into preparing the next major version of our platform, fixing these issues are critical to achieve the such vision.
 
-Non Functional Requirements
+# Non Functional Requirements
 
 As a developer and a user, I don’t want this fix to break backwards compatibility
 
-
-Registry unification
+# Registry unification
 
 As stated before, the main reason to have registries split up is to avoid a direct dependency between the mule-core module and Spring (or any other similar framework). Truth of the matter is that although it is desirable to maintain that separation, the only real reason to have something like the TransientRegistry is running tests. On runtime, the SpringRegistry is discovered and created through SPI, keeping it decoupled from the core. Because Spring is a fully fledged DI container which suites all of our needs, there’s no real reason to build our own DI container or to have the TransientRegistry on runtime. 
 
 Converging on one and only Spring registry allows us to:
 
-All objects are now in a single registry. No interoperability problems
-Spring already knows how to create all objects in the correct order and inject dependencies into them, even in cases of circular dependencies.
-Spring provides OOTB support for JSR-330 (DI for the win!)
-Spring is a proven tool that we already rely on. It just doesn’t make sense to try to build our own
+* All objects are now in a single registry. No interoperability problems
+* Spring already knows how to create all objects in the correct order and inject dependencies into them, even in cases of circular dependencies.
+* Spring provides OOTB support for JSR-330 (DI for the win!)
+* Spring is a proven tool that we already rely on. It just doesn’t make sense to try to build our own
 
 This unification pretty much solves all the problems in the “Registry split” and “Interoperability and dependency injection” sections of the Motivation part of this document.
 
 This is however, easier said than done.
 
-Replacing the TransientRegistry
+## Replacing the TransientRegistry
 
 TransientRegistry will be deprecated as of Mule 3.7.0. For backwards compatibility reasons, it will still be part of the distribution but it will not be used anymore. Along with it, the InjectProcessor and PreInitProcessor interfaces (and all their implementations) are also deprecated and will also not be used anymore. All these deprecated components are replaced by a matching BeanPostProcessor in the SpringRegistry.
-SimpleRegistry
+
+### SimpleRegistry
 
 All the tests that directly extend the AbstractMuleContextTestCase need the MuleContext to have a registry to function. Because of the decoupling requirements already stated, we don’t want that registry to be a Spring one. However, we need a registry that behaves “similar enough” to it. So we created a new registry called SimpleRegistry. This registry has the following properties:
 
-Lightweight, simple enough for testing implementation of the Registry interface
-NOT RECOMMENDED FOR PRODUCTION USE. The actual runtime will never instantiate it
-Unlike the TransientRegistry, it will not apply any lifecycle operation when registering/unregistering any objects
-It has really basic support for JSR-330. It will perform dependency injection only on fields annotated with @Inject. Notice that this is not even close to fully supporting that JSR and that the way it’s implemented is really not performant
+Lightweight, * simple enough for testing implementation of the Registry interface
+* NOT RECOMMENDED FOR PRODUCTION USE. The actual runtime will never instantiate it
+* Unlike the TransientRegistry, it will not apply any lifecycle operation when registering/unregistering any objects
+* It has really basic support for JSR-330. It will perform dependency injection only on fields annotated with @Inject. Notice that this is not even close to fully supporting that JSR and that the way it’s implemented is really not performant
 
 This registry will be automatically added to the MuleContext on all subclasses of  AbstractMuleContextTestCase which don’t extends FunctionalTestCase.
 
 The FunctionalTestCase base class will continue to behave as usual, only that it will only use the SpringRegistry. No SimpleRegistry or TransientRegistry will be used in that case (which mimics how the actual runtime will behave).
-Bootstrap
+
+### Bootstrap
 
 If the TransientRegistry is being replaced by the SpringRegistry, that means that the latter (or some other component) needs to assume responsibility for all the tasks that it was performing. One of those tasks is processing the registry-bootstrap.properties files.
 
@@ -153,8 +128,7 @@ The SimpleRegistryBootstrap object was fired as a spring bean, which created a v
 
 SimpleRegistryBootstrap will also be deprecated as of 3.7.0, and is replaced with a new one called SpringRegistryBootstrap which is really similar in terms of functionality but with one key difference: it doesn’t instantiate and registers objects, instead it creates and registers BeanDefinition objects which are added to the Spring BeanFactory before it is initialised. In that way, these bootstrap objects go through the same creation-injection-initialisation cycle as the components defined in XML.
 
-Another key difference is that the SpringRegistryBootstrap is owned by the MuleArtifactContext class itself, which means that the SpringRegistry knows when to apply it on its own, without any weird dependency to some other invoking component.
-Override mechanisms
+### Override mechanisms
 
 Another mechanism that we need to keep backwards compatibility with is Agents and CoreExtensions. A great example of that is the ClusterCoreExtension, which replaces the configured QueueManager and ObjectStore instances, while also adding some objects of its own like the HazelcastManager.
 
