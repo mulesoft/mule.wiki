@@ -220,6 +220,7 @@ Devkit should verify that:
 
 * The lifecycle changes don’t break any of the supported connectors
 * Devkit provides manual support for @Inject to be applied to a limited set of types. We should verify that the manual support doesn’t break with the new platform provided support, and that JSR-330 works well with all the Devkit adapters and wrappers
+* Some Devkit based connectors and modules make illegal uses of the @Inject annotation (Devkit-1539). This was fixed in Devkit 3.6.2 but we still need to maintain compatible with artifacts built with prior versions. A comptibility mode has been added which if enabled skips devkit artifacts from dependency injection, allowing them to work but without the goodies of dependency injection. The compatibility mode is enabled through the system property mule.legacy.devkit.compatibility=true
 
 ## MMC Impact
 
